@@ -1,0 +1,69 @@
+[center][size=6][b]Needs [color=#3fe28a]HUD[/color][/b][/size]
+[size=4]Know when to eat, drink and sleep.[/size][/center]
+
+[size=5][color=#3fe28a][b]What it does[/b][/color][/size]
+A small display next to your watch shows [b]how long your food, drink and rest bonuses have left[/b].
+[list]
+[*][b]Rest[/b]: the thick bar on top. Well Rested, from sleeping.[/*]
+[*][b]Food[/b] and [b]drink[/b]: the two thin bars below. Fed and Hydrated, in all their levels.[/*]
+[*][b]Exact time[/b] next to each icon, and a bar that empties.[/*]
+[*][b]Color[/b]: green, orange below 50% and red below 20%.[/*]
+[*][b]The game's own icons[/b] for food and drink, one for each level of the status.[/*]
+[/list]
+It is shown on foot only, and hides together with the watch. It only displays: [b]no food, status or game rule is changed[/b].
+
+Food and drink need the [b]Sustenance[/b] option turned on in [b]Gameplay Options[/b]. Rest works without it.
+
+[size=5][color=#3fe28a][b]Requirements[/b][/color][/size]
+[list]
+[*][b]Starfield 1.16.244[/b] on Steam. On any other version it does nothing, until I update it.[/*]
+[*][url=https://www.nexusmods.com/starfield/mods/106][b]SFSE[/b][/url][/*]
+[*][url=https://www.nexusmods.com/starfield/mods/3256][b]Address Library for SFSE Plugins[/b][/url][/*]
+[/list]
+
+[size=5][color=#3fe28a][b]Installation[/b][/color][/size]
+[list]
+[*][b]Mod manager[/b] (Vortex, MO2): install the file.[/*]
+[*][b]Manual[/b]: copy the [b]SFSE[/b] folder into the game's [b]Data[/b] folder.[/*]
+[/list]
+Start the game through SFSE. There is no plugin to enable.
+
+[size=5][color=#3fe28a][b]Make it yours[/b][/color][/size]
+Edit [b]Data/SFSE/Plugins/NeedsHUD.ini[/b]. Changes are applied about two seconds after saving it, [b]with the game open[/b].
+[list]
+[*]Position, size, length and thickness of the bars.[/*]
+[*]Colors, opacity, and when they change.[/*]
+[*]Hide the times, the icons or the rest bar.[/*]
+[*][b]fShowBelowMinutes[/b]: show each bar only when little time is left.[/*]
+[*][b]bShowEmpty[/b]: when you have no status, show its bar empty and its icon in red.[/*]
+[*][b]bShowInVehicle[/b]: also show it while driving.[/*]
+[/list]
+
+[size=5][color=#3fe28a][b]Compatibility[/b][/color][/size]
+[list]
+[*][b]HUD mods[/b]: it adds its bars to the HUD you have and replaces no interface file. It works with StarUI HUD.[/*]
+[*][b]Food mods[/b]: it reads the statuses of the base game, so mods that change their duration or their items work.[/*]
+[*][b]Not shown[/b]: mods that replace Sustenance with their own hunger, thirst or sleep system.[/*]
+[/list]
+
+[size=5][color=#3fe28a][b]Uninstallation[/b][/color][/size]
+Remove [b]NeedsHUD.dll[/b] and [b]NeedsHUD.ini[/b] from [b]Data/SFSE/Plugins[/b]. It saves nothing in your game.
+
+[size=5][color=#3fe28a][b]Something wrong?[/b][/color][/size]
+Tell me your game version and HUD mods, and paste [b]Documents/My Games/Starfield/SFSE/Logs/NeedsHUD.log[/b].
+
+[size=5][color=#3fe28a][b]Goes well with[/b][/color][/size]
+[url=https://www.nexusmods.com/starfield/mods/19318][b]Meal Quality[/b][/url]: better food and drink keep you fed and hydrated for longer, 15, 30 or 60 minutes. The icons then show the quality of what you had.
+
+[size=5][color=#3fe28a][b]My other mods[/b][/color][/size]
+[list]
+[*][url=https://www.nexusmods.com/starfield/mods/9155][b]Fast Travel Restrictions[/b][/url]: fast travel has a cost. Skipping the walk, the takeoff or space travel can be charged in credits or health, or blocked.[/*]
+[*][url=https://www.nexusmods.com/starfield/mods/19307][b]Out of Stock[/b][/url]: vendors rarely stock resources, and trade them at twice the price. Explore, mine and build outposts to get what you need.[/*]
+[/list]
+[size=5][color=#3fe28a][b]Support[/b][/color][/size]
+If you enjoy my mods, you can [url=https://ko-fi.com/artioner][b]support me on Ko-fi[/b][/url]. Thank you!
+
+[size=5][color=#3fe28a][b]Source and permissions[/b][/color][/size]
+Open source under [b]GPL-3.0[/b], with the modding exceptions of CommonLibSF: [url=https://github.com/atgrau/SF-NeedsHUD]source code on GitHub[/url]. You can modify and share it under the same license, with credit and the source. The food and drink icons belong to Bethesda.
+
+Thanks to the authors of SFSE, Address Library and CommonLibSF.

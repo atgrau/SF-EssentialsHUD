@@ -1,0 +1,10 @@
+# Libraries and build output: created by build.cmd
+ext/
+build/
+
+# Claude Code settings
+.claude/
+
+# OS
+Thumbs.db
+desktop.ini
