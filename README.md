@@ -4,7 +4,17 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 
 **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
-![Preview of the display, on foot and in the ship](docs/img/preview.png)
+![Essentials HUD on foot, on Mercury](docs/img/mercury.jpg)
+
+| In motion | In the rain, on Jemison | In your ship |
+|---|---|---|
+| ![The suit protection drops and comes back, a medicine ends and the screen has some interference](docs/img/live.gif) | ![On foot, above the watch](docs/img/jemison.jpg) | ![In the ship, above the power panel](docs/img/ship.jpg) |
+
+## Three designs
+
+![The three designs: screen, visor and basic](docs/img/preview.png)
+
+Choose one with `iStyle` in `EssentialsHUD.ini`, with the game open. The screen design is the default. How curved the display is, the interference, the lines and the transparency can be changed too.
 
 ## What it shows
 
@@ -51,7 +61,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
-| `iStyle` | 2 | Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, curved like a digital display with some interference |
+| `iStyle` | 3 | Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, curved like a digital display with some interference |
 | `fInterference` | 50 | Interference of the screen design; 0 = none, 100 = the most |
 | `fLinesOpacity` | 22 | How dark the lines of the screen design are; 0 = none |
 | `fX`, `fY` | 68, 770 | Bottom left corner: everything is stacked upwards from here, on a 1920x1080 grid whatever your resolution |

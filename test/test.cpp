@@ -193,6 +193,7 @@ int main(int argc, char** argv)
 		state.load = { 100, 200 };
 		state.aids = { { "A very long name of a medicine", 95 } };
 		s.backgroundOpacity = 40;
+		s.style = kVisor;
 		const auto straight = MakeLayout(s, state);
 		const auto& panel = straight.rects.front();
 		const auto& aid = straight.labels[kFirstAidText];

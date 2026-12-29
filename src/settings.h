@@ -14,7 +14,7 @@ enum Style
 struct Settings
 {
 	bool enabled = true;
-	int    style = kVisor;
+	int    style = kScreen;
 	double interference = 50;  // of the screen
 	double linesOpacity = 22;  // of the screen
 

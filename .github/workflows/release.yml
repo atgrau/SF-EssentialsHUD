@@ -15,4 +15,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version="${TAG#v}"
-          gh release create "$TAG" "release/$version/SF_EssentialsHUD_$version.zip" --verify-tag --title "Essentials HUD $version" --notes-file "release/$version/notes.md"
+          zip="release/$version/SF_EssentialsHUD_$version.zip"
+          # Pushing the tag again replaces the file and the notes of that release
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" --clobber
+            gh release edit "$TAG" --notes-file "release/$version/notes.md"
+          else
+            gh release create "$TAG" "$zip" --verify-tag --title "Essentials HUD $version" --notes-file "release/$version/notes.md"
+          fi
