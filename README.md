@@ -1,6 +1,6 @@
 # Essentials HUD
 
-A small on-screen display for Starfield: local and universal time, food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
+A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
 **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
@@ -17,7 +17,6 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 | Indicator | Shown |
 |---|---|
 | Clock | Local time of the planet and universal time (UT) |
-| Afflictions | One icon for each, with the color of its type: red, orange, yellow, blue or purple |
 | Aid effects | Medicines and chems that are working, with their time left |
 | Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
 | Spacesuit protection | Only when it is not full |
@@ -27,7 +26,7 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 - It goes from green to orange below 50% and to red below 20%.
 - The icons are the game's own. Food and drink have one for each level of the status.
 - On foot it is next to the watch and hides together with it. In the ship it has its own position.
-- Each indicator can be turned off.
+- Each indicator can be turned off, and what is not shown leaves no hole.
 
 Food and drink need the Sustenance option turned on in Gameplay Options. Rest works without it.
 
@@ -52,12 +51,13 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
-| `fX`, `fY` | 325, 945 | Position of the rest row, on a 1920x1080 grid whatever your resolution |
+| `fX`, `fY` | 345, 1000 | Bottom left corner of the food and drink row, on a 1920x1080 grid whatever your resolution |
 | `fScale` | 0.85 | Size of everything |
-| `fWidth` | 260 | Length of the rest bar; food and drink take half each |
+| `fWidth` | 200 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
 | `bShowRest` | 1 | Rest bar |
-| `bShowAfflictions`, `fAfflictionSize` | 1, 22 | Affliction icons |
+| `bShowAfflictions` | 0 | 1 = also show your afflictions, which the watch shows already |
+| `fAfflictionSize` | 22 | Size of the affliction and contraband icons |
 | `bShowContraband` | 1 | Contraband icon |
 | `bShowWeight` | 1 | Weight; in the ship, its cargo |
 | `fShowWeightAbove` | 0 | Show the weight only from this % of the maximum; 0 = always |
@@ -72,7 +72,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `bShowEmpty` | 0 | 1 = when you have no status, show its bar empty and its icon in red |
 | `bShowInVehicle` | 0 | 1 = also while driving a vehicle |
 | `bShowInShip` | 1 | Also while flying your ship |
-| `fShipX`, `fShipY` | 70, 595 | Position in the ship |
+| `fShipX`, `fShipY` | 70, 660 | Position in the ship |
 | `fOpacity` | 100 | 0 = invisible, 100 = solid |
 | `fBackgroundOpacity` | 0 | Dark panel behind the bars |
 | `fOrangeBelow`, `fRedBelow` | 50, 20 | When the color changes, in % of the time left |

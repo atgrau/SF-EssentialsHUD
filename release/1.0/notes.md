@@ -1,4 +1,4 @@
-Local and universal time, food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on your HUD. In your ship, its cargo too.
+Local and universal time, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, on your HUD. In your ship, its cargo too.
 
 - Every indicator can be turned on or off, moved and recolored in `EssentialsHUD.ini`, with the game open.
 - It replaces no interface file and works with StarUI HUD.

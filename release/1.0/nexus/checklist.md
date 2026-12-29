@@ -10,7 +10,6 @@ Textos para copiar en inglés. Pasos en orden.
 - [ ] Nave: carga y capacidad iguales que en la bodega.
 - [ ] Protección del traje: aparece en un ambiente hostil, baja y desaparece al recuperarse.
 - [ ] Reloj: hora local y UT iguales que en el menú de dormir.
-- [ ] Dolencias: un icono por cada una, con el color del menú de estado.
 - [ ] Medicinas y drogas: nombre y tiempo correctos.
 - [ ] Contrabando: el icono sale al llevarlo encima o en la bodega, y se va al soltarlo.
 - [ ] `bShowEmpty = 1`: barras vacías e iconos rojos. Con Sustenance apagado, solo la del descanso.
@@ -20,7 +19,7 @@ Textos para copiar en inglés. Pasos en orden.
 
 ## 1. GitHub (antes que Nexus: la GPL obliga a publicar el código)
 
-- **About:** `Starfield HUD for food, drink, rest, afflictions, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
+- **About:** `Starfield HUD for food, drink, rest, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
 - **Release:** al subir la etiqueta `v1.0` se crea sola, con el zip y `release/1.0/notes.md`.
 
 ## 2. Crear la página
@@ -28,7 +27,7 @@ Textos para copiar en inglés. Pasos en orden.
 - Nexus Mods > Starfield > Upload a mod.
 - **Name:** `Essentials HUD` · **Version:** `1.0` · **Category:** User Interface
 - **Brief overview** (máx. 350 caracteres):
-  > Local time and UT, food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
+  > Local time and UT, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
 - **Detailed description:** pega `description.bbcode` entero.
 
 ## 3. Files
@@ -51,7 +50,7 @@ Capturas reales del juego, en inglés y 16:9:
 - [ ] Las barras en naranja y rojo.
 - [ ] `bShowEmpty = 1` con los iconos rojos.
 - [ ] En la nave, con la barra de carga.
-- [ ] Dolencias, medicinas y traje a la vez.
+- [ ] Medicinas y traje a la vez.
 - [ ] Un recorte ampliado de las barras.
 
 Si el mod, las imágenes o los textos se hicieron con ayuda de IA, márcalo en la casilla de contenido generado por IA.

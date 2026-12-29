@@ -8,19 +8,19 @@ struct Settings
 {
 	bool enabled = true;
 
-	// Top left corner, on the game's 1920x1080 interface grid
-	double x = 325;
-	double y = 945;
+	// Bottom left corner of the food and drink row, on the game's 1920x1080 interface grid
+	double x = 345;
+	double y = 1000;
 	double scale = 0.85;
 
-	double width = 260;
+	double width = 200;
 	double restBarHeight = 8;
 	double barHeight = 4;
 	double iconSize = 24;
 	double textSize = 16;
 
 	bool showRest = true;
-	bool showAfflictions = true;
+	bool showAfflictions = false;  // the watch shows them already
 	double afflictionSize = 22;
 	bool showContraband = true;
 
@@ -43,7 +43,7 @@ struct Settings
 	bool showInVehicle = false;
 	bool showInShip = true;
 	double shipX = 70;
-	double shipY = 595;
+	double shipY = 660;
 	double showBelowMinutes = 0;  // 0 = always
 
 	double opacity = 100;

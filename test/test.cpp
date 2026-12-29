@@ -74,6 +74,8 @@ int main(int argc, char** argv)
 	}
 	{
 		auto       s = d;
+		Check(TimerLayout(s, { {}, {}, {} }, { 0, 0, 4 }).Empty(), "afflictions are off by default");
+		s.showAfflictions = true;
 		const auto layout = TimerLayout(s, { {}, {}, {} }, { 0, 0, 4 });
 		Check(layout.icons.size() == 3 && layout.icons[2].color == kAfflictionIcons[4].color && !layout.Empty(), "afflictions without statuses");
 		s.showAfflictions = false;
@@ -83,7 +85,7 @@ int main(int argc, char** argv)
 	{
 		auto       s = d;
 		const auto weight = [&](float a_current, float a_max) { State state; state.load = { a_current, a_max }; return MakeLayout(s, state); };
-		Check(weight(100, 200).labels[kLoadText].text == "100 / 200" && FillColor(weight(100, 200)) == d.green, "weight");
+		Check(weight(100, 200).labels[kLoadText].text == "100/200" && FillColor(weight(100, 200)) == d.green, "weight");
 		Check(FillColor(weight(190, 200)) == d.orange && FillColor(weight(200.9f, 200)) == d.orange && FillColor(weight(201, 200)) == d.red, "weight: orange near the limit, red above it");
 		Check(weight(400, 200).rects.back().w == weight(200, 200).rects.back().w, "weight: the bar never goes past its end");
 		Check(weight(10, 0).Empty(), "weight not known: nothing");
@@ -124,6 +126,17 @@ int main(int argc, char** argv)
 		Check(MakeLayout(s, state).Empty(), "bShowAid = 0 hides them");
 	}
 
+	{
+		State state;
+		state.timers[kFood] = { 500, 900 };
+		state.load = { 1234, 5678 };
+		state.suit = 0.5f;
+		const auto without = MakeLayout(d, state);
+		state.timers[kRest] = { 500, 900 };
+		const auto with = MakeLayout(d, state);
+		Check(without.labels[kFood] == with.labels[kFood] && without.labels[kLoadText].y > with.labels[kLoadText].y, "no hole for the rest bar when it is not shown");
+		Check(with.labels[kSuitText].x > with.labels[kLoadText].x + 9 * d.textSize * 0.6, "a long weight does not touch the suit");
+	}
 	Check(FormatHour(0, true) == "00:00" && FormatHour(14.51f, true) == "14:30" && FormatHour(23.999f, true) == "23:59" && FormatHour(24, true) == "00:00", "hours, 24");
 	Check(FormatHour(0, false) == "12:00 AM" && FormatHour(12.5f, false) == "12:30 PM" && FormatHour(14.51f, false) == "2:30 PM", "hours, 12");
 	{
@@ -162,13 +175,11 @@ int main(int argc, char** argv)
 		state.universalHour = 9.26f;
 		std::ranges::copy(timers, state.timers);
 		if (x < 100) {
-			state.afflictions = { 0, 1, 2, 3, 4 };
 			state.load = { 180, 230 };
 			state.suit = 0.85f;
 			state.contraband = true;
 			state.aids = { { "Amp", 95 }, { "Heart+", 272 } };
 		} else if (x < 400) {
-			state.afflictions = { 0, 3 };
 			state.load = { 243, 230 };
 			state.suit = 0.12f;
 		} else {
@@ -176,7 +187,7 @@ int main(int argc, char** argv)
 			state.contraband = true;
 		}
 		const auto layout = MakeLayout(d, state);
-		svg << "<g transform='translate(" << x << ",130)'>";
+		svg << "<g transform='translate(" << x << ",215)'>";
 		for (const auto& r : layout.rects) {
 			char color[8];
 			std::snprintf(color, sizeof(color), "#%06X", r.color);
