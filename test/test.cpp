@@ -27,12 +27,14 @@ Layout TimerLayout(const Settings& s, const Timer (&a_timers)[kKinds], const std
 int main(int argc, char** argv)
 {
 	const std::filesystem::path out = argc > 1 ? argv[1] : ".";
-	const Settings              d;
+	const Settings              defaults;
+	// Without the empty bars, to look at the other parts one by one
+	const auto d = [] { Settings s; s.showEmpty = false; return s; }();
 
 	const auto shipped = LoadSettings("EssentialsHUD.ini");
 	Check(shipped.x == d.x && shipped.y == d.y && shipped.scale == d.scale && shipped.width == d.width && shipped.restBarHeight == d.restBarHeight && shipped.iconSize == d.iconSize && shipped.showRest == d.showRest && shipped.showAfflictions == d.showAfflictions && shipped.afflictionSize == d.afflictionSize && shipped.barHeight == d.barHeight &&
 			  shipped.textSize == d.textSize && shipped.enabled == d.enabled && shipped.showTime == d.showTime &&
-			  shipped.showIcons == d.showIcons && shipped.showEmpty == d.showEmpty && shipped.showInVehicle == d.showInVehicle &&
+			  shipped.showIcons == d.showIcons && shipped.showEmpty == defaults.showEmpty && shipped.showInVehicle == d.showInVehicle &&
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == d.backgroundOpacity &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
 			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit &&
@@ -41,7 +43,8 @@ int main(int argc, char** argv)
 		"shipped .ini equals the defaults");
 	{
 		std::ofstream(out / "t.ini") << "[HUD]\n FX = 100 ; note\nbShowIcons=0\nsRed = #0000ff\nsGreen = zzz\nfScale = abc\nfTextSize = 9999\nfShowBelowMinutes=5\n";
-		const auto s = LoadSettings(out / "t.ini");
+		auto s = LoadSettings(out / "t.ini");
+		s.showEmpty = false;
 		Check(s.x == 100 && !s.showIcons && s.red == 0xFF && s.showBelowMinutes == 5, "changed values are read");
 		Check(s.green == d.green && s.scale == d.scale && s.textSize == 100, "bad values are ignored or limited");
 		Check(LoadSettings(out / "missing.ini").y == d.y, "missing file gives the defaults");

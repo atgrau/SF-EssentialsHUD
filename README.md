@@ -51,7 +51,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
-| `fX`, `fY` | 345, 1000 | Bottom left corner of the food and drink row, on a 1920x1080 grid whatever your resolution |
+| `fX`, `fY` | 345, 1015 | Bottom left corner of the food and drink row, on a 1920x1080 grid whatever your resolution |
 | `fScale` | 0.85 | Size of everything |
 | `fWidth` | 200 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
@@ -69,8 +69,8 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `bShowTime`, `fTextSize` | 1, 16 | Times and numbers |
 | `bShowIcons`, `fIconSize` | 1, 24 | Icons |
 | `fShowBelowMinutes` | 0 | Show a bar only below these minutes; 0 = always |
-| `bShowEmpty` | 0 | 1 = when you have no status, show its bar empty and its icon in red |
-| `bShowInVehicle` | 0 | 1 = also while driving a vehicle |
+| `bShowEmpty` | 1 | When you have no status, show its bar empty and its icon in red |
+| `bShowInVehicle` | 1 | Also while driving a vehicle |
 | `bShowInShip` | 1 | Also while flying your ship |
 | `fShipX`, `fShipY` | 70, 660 | Position in the ship |
 | `fOpacity` | 100 | 0 = invisible, 100 = solid |

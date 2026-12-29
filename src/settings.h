@@ -10,7 +10,7 @@ struct Settings
 
 	// Bottom left corner of the food and drink row, on the game's 1920x1080 interface grid
 	double x = 345;
-	double y = 1000;
+	double y = 1015;
 	double scale = 0.85;
 
 	double width = 200;
@@ -39,8 +39,8 @@ struct Settings
 
 	bool showTime = true;
 	bool showIcons = true;
-	bool showEmpty = false;
-	bool showInVehicle = false;
+	bool showEmpty = true;
+	bool showInVehicle = true;
 	bool showInShip = true;
 	double shipX = 70;
 	double shipY = 660;
