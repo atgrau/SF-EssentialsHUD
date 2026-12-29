@@ -81,6 +81,11 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 
 	Settings s;
 	Read(values, "bEnabled", s.enabled);
+	double style = s.style;
+	Read(values, "iStyle", style, kBasic, kScreen);
+	s.style = static_cast<int>(style);
+	Read(values, "fLinesOpacity", s.linesOpacity, 0, 100);
+	Read(values, "fInterference", s.interference, 0, 100);
 	Read(values, "fX", s.x, -2000, 4000);
 	Read(values, "fY", s.y, -2000, 4000);
 	Read(values, "fScale", s.scale, 0.25, 5);

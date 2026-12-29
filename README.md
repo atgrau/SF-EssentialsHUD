@@ -51,6 +51,9 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
+| `iStyle` | 2 | Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, curved like a digital display with some interference |
+| `fInterference` | 50 | Interference of the screen design; 0 = none, 100 = the most |
+| `fLinesOpacity` | 22 | How dark the lines of the screen design are; 0 = none |
 | `fX`, `fY` | 68, 770 | Bottom left corner: everything is stacked upwards from here, on a 1920x1080 grid whatever your resolution |
 | `fScale` | 0.85 | Size of everything |
 | `fWidth` | 300 | Length of the rest bar; food and drink take half each |
@@ -74,7 +77,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `fShipX`, `fShipY` | 101, 740 | Position in the ship |
 | `fOpacity` | 100 | 0 = invisible, 100 = solid |
 | `fBackgroundOpacity` | 40 | Dark panel behind everything; 0 = none |
-| `fCurve` | 50 | Curved display, like on a visor; 0 = flat, 100 = the most, below 0 for the right side of the screen |
+| `fCurve` | 50 | How curved the visor and the screen are; 0 = flat, 100 = the most, below 0 for the right side of the screen |
 | `fOrangeBelow`, `fRedBelow` | 50, 20 | When the color changes, in % of the time left |
 | `sGreen`, `sOrange`, `sRed` | 48FF95, FFB347, FC6270 | Colors |
 
@@ -87,7 +90,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 ## Technical overview
 
 - `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses and aid items), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
-- `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed.
+- `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed. The interference of the screen design is a separate, small drawing on top.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
 - The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.
 

@@ -428,6 +428,14 @@ namespace
 			text.SetMember("embedFonts", true);
 			Call(panel, "addChild", { text });
 		}
+		// On top of the texts too
+		for (const auto* name : { "Lines", "Interference" }) {
+			auto sprite = Create(a_root, "flash.display.Sprite");
+			if (!sprite.IsDisplayObject())
+				return {};
+			sprite.SetMember("name", name);
+			Call(panel, "addChild", { sprite });
+		}
 		Call(widget, "addChild", { panel });
 
 		Value group, alpha;
@@ -574,13 +582,66 @@ namespace
 		Call(a_graphics, "endFill");
 	}
 
+	void DrawRects(Value& a_graphics, const Layout& a_layout, const std::vector<Rect>& a_rects)
+	{
+		for (const auto& rect : a_rects) {
+			Call(a_graphics, "beginFill", { Value(rect.color), Value(rect.alpha) });
+			bool first = true;
+			for (const auto& [x, y] : Outline(a_layout, rect))
+				Call(a_graphics, std::exchange(first, false) ? "moveTo" : "lineTo", { Value(x), Value(y) });
+			Call(a_graphics, "endFill");
+		}
+	}
+
+	// Replaces what one of the two sprites on top shows
+	void DrawOnTop(Value& a_panel, const char* a_name, const Layout& a_layout, const std::vector<Rect>& a_rects)
+	{
+		auto  sprite = Child(a_panel, a_name);
+		Value graphics;
+		if (!sprite.IsDisplayObject() || !sprite.GetMember("graphics", &graphics) || !graphics.IsObject())
+			return;
+		Call(graphics, "clear");
+		DrawRects(graphics, a_layout, a_rects);
+	}
+
+	// What each widget shows now. Each one is only used from the update of its own movie
+	struct Shown
+	{
+		bool     reported = false;
+		bool     visible = false;
+		Layout   layout;
+		Settings settings;
+	};
+	Shown g_shown[kHuds];
+
+	// The moving part of the screen design, many times per second
+	void Animate(MovieRoot* a_root, Hud a_hud)
+	{
+		const auto& [reported, visible, layout, s] = g_shown[a_hud];
+		if (!visible || !layout.screen || s.interference <= 0)
+			return;
+		auto hud = FindHud(a_root, kHudInfo[a_hud].group);
+		if (!hud.IsDisplayObject())
+			return;
+		auto widget = Child(hud, kName);
+		if (!widget.IsDisplayObject())
+			return;
+		auto panel = Child(widget, "Panel");
+		if (!panel.IsDisplayObject())
+			return;
+
+		static const auto start = Clock::now();
+		const auto        now = MakeInterference(layout, std::chrono::duration<double>(Clock::now() - start).count(), s.interference);
+		panel.SetMember("x", (a_hud == kShip ? s.shipX : s.x) + now.shift * s.scale);
+		panel.SetMember("alpha", s.opacity / 100 * now.light);
+		DrawOnTop(panel, "Interference", layout, now.rects);
+	}
+
 	void Draw(MovieRoot* a_root, Hud a_hud)
 	{
-		static bool   reportedByHud[kHuds]{};
-		static Layout drawnByHud[kHuds];  // what each widget shows now
-
-		auto&       reported = reportedByHud[a_hud];
-		auto&       drawn = drawnByHud[a_hud];
+		auto&       reported = g_shown[a_hud].reported;
+		auto&       drawn = g_shown[a_hud].layout;
+		g_shown[a_hud].visible = false;
 		const auto* groupName = kHudInfo[a_hud].group;
 
 		Snapshot snapshot;
@@ -626,6 +687,11 @@ namespace
 		auto        panel = Child(widget, "Panel");
 		if (!panel.IsDisplayObject())
 			return;
+		g_shown[a_hud].visible = true;
+		const auto calmed = g_shown[a_hud].settings.interference > 0 && s.interference <= 0;
+		g_shown[a_hud].settings = s;
+		if (calmed)
+			DrawOnTop(panel, "Interference", layout, {});
 		panel.SetMember("x", a_hud == kShip ? s.shipX : s.x);
 		panel.SetMember("y", a_hud == kShip ? s.shipY : s.y);
 		panel.SetMember("scaleX", s.scale);
@@ -634,18 +700,17 @@ namespace
 
 		if (layout == drawn)
 			return;
+		const auto sameLines = layout.screen == drawn.screen && layout.lines == drawn.lines && layout.panel == drawn.panel && layout.curve == drawn.curve && layout.width == drawn.width;
 		drawn = layout;
+		if (!sameLines) {
+			DrawOnTop(panel, "Lines", layout, ScreenLines(layout));
+			DrawOnTop(panel, "Interference", layout, {});
+		}
 
 		Value graphics;
 		if (panel.GetMember("graphics", &graphics) && graphics.IsObject()) {
 			Call(graphics, "clear");
-			for (const auto& rect : layout.rects) {
-				Call(graphics, "beginFill", { Value(rect.color), Value(rect.alpha) });
-				bool first = true;
-				for (const auto& [x, y] : Outline(layout, rect))
-					Call(graphics, std::exchange(first, false) ? "moveTo" : "lineTo", { Value(x), Value(y) });
-				Call(graphics, "endFill");
-			}
+			DrawRects(graphics, layout, layout.rects);
 			for (const auto& icon : layout.icons)
 				DrawIcon(graphics, layout, icon);
 		} else if (!std::exchange(reported, true)) {
@@ -673,10 +738,16 @@ namespace
 
 			static Clock::time_point next[kHuds]{};
 			const auto               now = Clock::now();
-			if (now < next[hud])
-				return;
-			next[hud] = now + kInterval;
-			Draw(a_root, static_cast<Hud>(hud));
+			if (now >= next[hud]) {
+				next[hud] = now + kInterval;
+				Draw(a_root, static_cast<Hud>(hud));
+			}
+
+			static Clock::time_point nextFrame[kHuds]{};
+			if (now >= nextFrame[hud]) {
+				nextFrame[hud] = now + std::chrono::milliseconds(33);
+				Animate(a_root, static_cast<Hud>(hud));
+			}
 			return;
 		}
 	}

@@ -4,9 +4,19 @@
 #include <filesystem>
 #include <string>
 
+enum Style
+{
+	kBasic = 1,  // flat
+	kVisor,      // curved
+	kScreen,     // curved, a digital screen with interference
+};
+
 struct Settings
 {
 	bool enabled = true;
+	int    style = kVisor;
+	double interference = 50;  // of the screen
+	double linesOpacity = 22;  // of the screen
 
 	// Bottom left corner of the food and drink row, on the game's 1920x1080 interface grid
 	double x = 68;

@@ -98,6 +98,9 @@ struct Layout
 	Label              labels[kTexts];
 	double             width = 0;
 	double             curve = 0;
+	bool               screen = false;  // the design with lines and interference
+	double             lines = 0;       // how dark they are, 0 to 1
+	Rect               panel{};         // around everything
 
 	bool operator==(const Layout&) const = default;
 	bool Empty() const { return rects.empty() && icons.empty() && std::ranges::all_of(labels, [](const Label& l) { return l.text.empty(); }); }
@@ -304,17 +307,21 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		}
 	}
 
-	if (s.backgroundOpacity > 0 && bottom > top) {
+	out.screen = s.style == kScreen;
+	out.lines = out.screen ? s.linesOpacity / 100 : 0;
+	if (bottom > top) {
 		auto width = s.width;
 		for (const auto& label : out.labels)
 			if (!label.text.empty())
 				width = std::max(width, label.x + textWidth(label.text));
-		out.rects.insert(out.rects.begin(), { -kMargin, top - kMargin, width + 2 * kMargin, bottom - top + 2 * kMargin, 0x000000, s.backgroundOpacity / 100 });
+		out.panel = { -kMargin, top - kMargin, width + 2 * kMargin, bottom - top + 2 * kMargin, out.screen ? 0x04202Bu : 0u, s.backgroundOpacity / 100 };
+		if (s.backgroundOpacity > 0)
+			out.rects.insert(out.rects.begin(), out.panel);
 	}
 	for (auto& label : out.labels)
 		label.length = textWidth(label.text);
 	out.width = s.width;
-	out.curve = s.curve;
+	out.curve = s.style == kBasic ? 0 : s.curve;
 	return out;
 }
 
@@ -322,17 +329,18 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 inline std::vector<Point> Outline(const Layout& a_layout, const Rect& a_rect)
 {
 	constexpr int      kSteps = 12;
+	const auto         down = a_rect.h > 20 ? kSteps : 1;
 	std::vector<Point> points;
 	const auto add = [&](double a_right, double a_down) {
-		points.push_back(Curved(a_layout, a_rect.x + a_rect.w * a_right / kSteps, a_rect.y + a_rect.h * a_down / kSteps));
+		points.push_back(Curved(a_layout, a_rect.x + a_rect.w * a_right / kSteps, a_rect.y + a_rect.h * a_down / down));
 	};
 	for (int i = 0; i < kSteps; i++)
 		add(i, 0);
-	for (int i = 0; i < kSteps; i++)
+	for (int i = 0; i < down; i++)
 		add(kSteps, i);
 	for (int i = kSteps; i > 0; i--)
-		add(i, kSteps);
-	for (int i = kSteps; i > 0; i--)
+		add(i, down);
+	for (int i = down; i > 0; i--)
 		add(0, i);
 	return points;
 }
@@ -350,4 +358,75 @@ inline Matrix TextMatrix(const Layout& a_layout, const Label& a_label, double a_
 	const auto end = Curved(a_layout, a_label.x + length, a_label.y);
 	const auto below = Curved(a_layout, a_label.x, a_label.y + a_size);
 	return { (end.x - start.x) / length, (end.y - start.y) / length, (below.x - start.x) / a_size, (below.y - start.y) / a_size, start.x, start.y };
+}
+
+inline constexpr std::uint32_t kScreenColor = 0x8CEBFF;
+
+// What the screen has on top of everything and does not move: its lines and its corners
+inline std::vector<Rect> ScreenLines(const Layout& a_layout)
+{
+	std::vector<Rect> lines;
+	const auto& p = a_layout.panel;
+	if (!a_layout.screen || p.h <= 0)
+		return lines;
+	for (double y = 1; a_layout.lines > 0 && y + 1.3 < p.h; y += 4)
+		lines.push_back({ p.x, p.y + y, p.w, 1.3, 0x000000, a_layout.lines });
+
+	constexpr double kLong = 14, kThick = 1.5, kAlpha = 0.7;
+	for (const auto x : { p.x, p.x + p.w - kLong })
+		for (const auto y : { p.y, p.y + p.h - kThick })
+			lines.push_back({ x, y, kLong, kThick, kScreenColor, kAlpha });
+	for (const auto x : { p.x, p.x + p.w - kThick })
+		for (const auto y : { p.y, p.y + p.h - kLong })
+			lines.push_back({ x, y, kThick, kLong, kScreenColor, kAlpha });
+	return lines;
+}
+
+struct Interference
+{
+	std::vector<Rect> rects;
+	double            shift = 0;  // of everything, to one side
+	double            light = 1;
+};
+
+// The part of the screen that moves, a_time in seconds: a faint band that goes down, a very
+// light flicker and, about every five seconds, a glitch of a few tenths of a second
+inline Interference MakeInterference(const Layout& a_layout, double a_time, double a_amount)
+{
+	Interference out;
+	const auto&  p = a_layout.panel;
+	if (!a_layout.screen || p.h <= 0 || a_amount <= 0)
+		return out;
+
+	const auto amount = a_amount / 50;
+	const auto random = [](std::uint32_t a_seed, std::uint32_t a_which) {
+		auto n = a_seed * 0x9E3779B1u + a_which * 0x85EBCA77u;
+		n = (n ^ (n >> 15)) * 0x2C1B3C6Du;
+		n = (n ^ (n >> 12)) * 0x297A2D39u;
+		return (n ^ (n >> 15)) / 4294967296.0;
+	};
+	const auto add = [&](double a_x, double a_y, double a_w, double a_h, std::uint32_t a_color, double a_alpha) {
+		const auto top = std::clamp(a_y, p.y, p.y + p.h);
+		const auto bottom = std::clamp(a_y + a_h, p.y, p.y + p.h);
+		if (bottom > top)
+			out.rects.push_back({ a_x, top, a_w, bottom - top, a_color, std::min(a_alpha * amount, 1.0) });
+	};
+
+	constexpr double kBand = 18, kBandTime = 7;
+	add(p.x, p.y - kBand + (p.h + kBand) * std::fmod(a_time, kBandTime) / kBandTime, p.w, kBand, kScreenColor, 0.07);
+	out.light = 1 - 0.05 * amount * random(static_cast<std::uint32_t>(a_time * 15), 1);
+
+	constexpr double kEvery = 5;
+	const auto       turn = static_cast<std::uint32_t>(a_time / kEvery);
+	const auto       since = a_time - turn * kEvery - random(turn, 2) * 4.5;
+	if (since < 0 || since > 0.15 + 0.2 * random(turn, 3))
+		return out;
+	const auto step = static_cast<std::uint32_t>(a_time * 20);
+	out.shift = (random(step, 4) - 0.5) * 5 * amount;
+	const auto count = 2 + static_cast<std::uint32_t>(random(step, 5) * 3);
+	for (std::uint32_t i = 0; i < count; i++) {
+		const auto w = p.w * (0.3 + 0.7 * random(step, 10 + i));
+		add(p.x + (p.w - w) * random(step, 20 + i), p.y + p.h * random(step, 30 + i), w, 1 + 4 * random(step, 40 + i), i % 2 ? 0xFFFFFF : kScreenColor, 0.12 + 0.18 * random(step, 50 + i));
+	}
+	return out;
 }

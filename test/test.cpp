@@ -37,7 +37,7 @@ int main(int argc, char** argv)
 			  shipped.showIcons == d.showIcons && shipped.showEmpty == defaults.showEmpty && shipped.showInVehicle == d.showInVehicle &&
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == defaults.backgroundOpacity && shipped.curve == defaults.curve &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
-			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit && shipped.showSuitBelow == d.showSuitBelow &&
+			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit && shipped.showSuitBelow == d.showSuitBelow && shipped.style == d.style && shipped.interference == d.interference && shipped.linesOpacity == d.linesOpacity &&
 			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
 			  shipped.orangeBelow == d.orangeBelow && shipped.redBelow == d.redBelow && shipped.green == d.green && shipped.orange == d.orange && shipped.red == d.red,
 		"shipped .ini equals the defaults");
@@ -214,37 +214,76 @@ int main(int argc, char** argv)
 		Check(order, "curve = 100: nothing folds over itself");
 	}
 
+	{
+		auto  s = d;
+		State state;
+		state.load = { 100, 200 };
+		state.aids = { { "Amp", 95 } };
+		s.curve = 50;
+		s.style = kBasic;
+		const auto basic = MakeLayout(s, state);
+		Check(basic.curve == 0 && ScreenLines(basic).empty() && MakeInterference(basic, 3, 100).rects.empty(), "iStyle = 1: flat, no lines");
+		s.style = kVisor;
+		const auto visor = MakeLayout(s, state);
+		Check(visor.curve == 50 && ScreenLines(visor).empty() && MakeInterference(visor, 3, 100).rects.empty(), "iStyle = 2: curved, no lines");
+		s.style = kScreen;
+		const auto screen = MakeLayout(s, state);
+		Check(screen.curve == 50 && !ScreenLines(screen).empty() && MakeInterference(screen, 3, 0).rects.empty(), "iStyle = 3: curved, with lines; fInterference = 0 stops it");
+
+		s.linesOpacity = 0;
+		Check(ScreenLines(MakeLayout(s, state)).size() == 8, "fLinesOpacity = 0: only the corners");
+
+		const auto& p = screen.panel;
+		bool        inside = true;
+		const auto  check = [&](const std::vector<Rect>& a_rects) {
+			for (const auto& r : a_rects)
+				inside = inside && r.x >= p.x - 1e-9 && r.y >= p.y - 1e-9 && r.x + r.w <= p.x + p.w + 1e-9 && r.y + r.h <= p.y + p.h + 1e-9 && r.alpha > 0 && r.alpha <= 1;
+		};
+		check(ScreenLines(screen));
+		int glitches = 0, frames = 0;
+		for (double time = 0; time < 600; time += 1.0 / 30, frames++) {
+			const auto now = MakeInterference(screen, time, 100);
+			check(now.rects);
+			inside = inside && std::abs(now.shift) <= 5 && now.light >= 0.9 && now.light <= 1;
+			glitches += now.shift != 0;
+		}
+		Check(inside, "the interference never leaves the panel");
+		Check(glitches > 0 && glitches < frames / 10, "glitches are short");
+		std::ofstream(out / "t.ini") << "iStyle = 3\nfInterference = 20\n";
+		Check(LoadSettings(out / "t.ini").style == kScreen && LoadSettings(out / "t.ini").interference == 20, "iStyle and fInterference are read");
+	}
+
 	std::ofstream svg(out / "bars.svg");
-	svg << "<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='300' viewBox='0 0 900 270'><rect width='900' height='270' fill='#56708a'/>";
+	svg << "<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='400' viewBox='0 0 1600 400'><rect width='1600' height='400' fill='#56708a'/>";
 	const Timer cases[][kKinds]{ { { 3500, 3600, 2 }, { 1500, 1800, 1 }, { 1300, 1440 } }, { { 1500, 3600, 2 }, { 100, 900, 0 }, { 600, 1440 } }, { { 850, 900, 0 }, { 7100, 7200, 2 }, {} } };
 	double      x = 15;
-	for (const auto& timers : cases) {
+	for (const auto& [timers, style] : { std::pair{ cases[0], kVisor }, { cases[2], kVisor }, { cases[0], kBasic }, { cases[0], kScreen } }) {
 		State state;
 		state.localHour = 14.51f;
 		state.universalHour = 9.26f;
-		std::ranges::copy(timers, state.timers);
-		if (x < 100) {
+		std::copy_n(timers, static_cast<int>(kKinds), state.timers);
+		if (timers == cases[0]) {
 			state.load = { 180, 230 };
 			state.suit = 0.85f;
 			state.contraband = true;
 			state.aids = { { "Amp", 95 }, { "Heart+", 272 } };
-		} else if (x < 400) {
-			state.load = { 243, 230 };
-			state.suit = 0.12f;
 		} else {
 			state.load = { 2130, 2400 };
 			state.suit = 1;
 			state.contraband = true;
 		}
-		const auto layout = MakeLayout(defaults, state);
-		svg << "<g transform='translate(" << x << ",250)'>";
+		auto s = defaults;
+		s.style = style;
+		const auto layout = MakeLayout(s, state);
+		svg << "<g transform='translate(" << x << ",350)'>";
 		const auto color = [](std::uint32_t a_color) { return std::format("#{:06X}", a_color); };
-		for (const auto& r : layout.rects) {
+		const auto draw = [&](const std::vector<Rect>& a_rects) { for (const auto& r : a_rects) {
 			svg << "<polygon fill='" << color(r.color) << "' fill-opacity='" << r.alpha << "' points='";
 			for (const auto& point : Outline(layout, r))
 				svg << point.x << ',' << point.y << ' ';
 			svg << "'/>";
-		}
+		} };
+		draw(layout.rects);
 		for (const auto& g : layout.icons) {
 			const auto open = "<path fill-rule='evenodd' fill='" + color(g.color) + "' d='";
 			svg << open;
@@ -271,8 +310,13 @@ int main(int argc, char** argv)
 			const auto matrix = TextMatrix(layout, label, d.textSize);
 			svg << "<text transform='matrix(" << matrix.a << ' ' << matrix.b << ' ' << matrix.c << ' ' << matrix.d << ' ' << matrix.x << ' ' << matrix.y << ")' y='" << d.textSize * 0.98 << "' font-family='Arial' font-size='" << d.textSize << "' fill='white'>" << label.text << "</text>";
 		}
+		draw(ScreenLines(layout));
+		double time = 2;
+		while (layout.screen && MakeInterference(layout, time, s.interference).shift == 0)
+			time += 0.02;  // in a glitch
+		draw(MakeInterference(layout, time, s.interference).rects);
 		svg << "</g>";
-		x += 300;
+		x += 400;
 	}
 	svg << "</svg>";
 	return failures;
