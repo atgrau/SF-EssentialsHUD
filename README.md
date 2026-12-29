@@ -59,7 +59,7 @@ Edit `Data\SFSE\Plugins\NeedsHUD.ini`. Changes are applied about two seconds aft
 
 It adds its bars to the HUD you already have and replaces no interface file, so it works with HUD replacers that keep the structure of the original, such as StarUI HUD.
 
-It reads the statuses of the base game. Mods that change their duration or their items work, such as [Meal Quality](https://www.nexusmods.com/starfield/mods/19318). Mods that replace the Sustenance system with their own hunger, thirst or sleep are not shown.
+It reads the statuses of the base game. Mods that change their duration or their items work, such as [Meal Quality](https://www.nexusmods.com/starfield/mods/19318).
 
 ## Technical overview
 
