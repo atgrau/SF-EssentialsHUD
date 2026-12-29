@@ -9,11 +9,11 @@ struct Settings
 	bool enabled = true;
 
 	// Bottom left corner of the food and drink row, on the game's 1920x1080 interface grid
-	double x = 345;
-	double y = 1015;
+	double x = 68;
+	double y = 770;
 	double scale = 0.85;
 
-	double width = 200;
+	double width = 300;
 	double restBarHeight = 8;
 	double barHeight = 4;
 	double iconSize = 24;
@@ -28,6 +28,7 @@ struct Settings
 	double weightOrangeAbove = 85;
 	double weightRedAbove = 100;
 	bool showSuit = true;
+	double showSuitBelow = 100;
 
 	bool showLocalTime = true;
 	bool showUniversalTime = true;
@@ -41,12 +42,13 @@ struct Settings
 	bool showEmpty = true;
 	bool showInVehicle = true;
 	bool showInShip = true;
-	double shipX = 70;
-	double shipY = 660;
+	double shipX = 101;
+	double shipY = 740;
 	double showBelowMinutes = 0;  // 0 = always
 
 	double opacity = 100;
-	double backgroundOpacity = 0;
+	double backgroundOpacity = 40;
+	double curve = 50;
 
 	double orangeBelow = 50;
 	double redBelow = 20;

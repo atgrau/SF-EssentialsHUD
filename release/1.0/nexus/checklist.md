@@ -27,7 +27,7 @@ Textos para copiar en inglés. Pasos en orden.
 - Nexus Mods > Starfield > Upload a mod.
 - **Name:** `Essentials HUD` · **Version:** `1.0` · **Category:** User Interface
 - **Brief overview** (máx. 350 caracteres):
-  > Local time and UT, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
+  > Local time and UT, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, above your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
 - **Detailed description:** pega `description.bbcode` entero.
 
 ## 3. Files

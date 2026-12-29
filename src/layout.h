@@ -46,7 +46,7 @@ struct State
 	Timer            timers[kKinds];
 	std::vector<Aid> aids;         // the first to end, first
 	Load             load;
-	float            suit = 1;  // protection left, 0 to 1
+	float            suit = -1;  // protection left, 0 to 1; below 0 = not known
 	bool             contraband = false;
 	float            localHour = -1;      // 0 to 24; below 0 = not known
 	float            universalHour = -1;
@@ -76,7 +76,8 @@ struct Label
 	std::string text;  // empty = hidden
 	double x = 0;
 	double y = 0;
-	double w = 0;
+	double w = 0;       // of its field
+	double length = 0;  // of the text, more or less
 
 	bool operator==(const Label&) const = default;
 };
@@ -95,10 +96,35 @@ struct Layout
 	std::vector<Rect>  rects;
 	std::vector<Glyph> icons;
 	Label              labels[kTexts];
+	double             width = 0;
+	double             curve = 0;
 
 	bool operator==(const Layout&) const = default;
 	bool Empty() const { return rects.empty() && icons.empty() && std::ranges::all_of(labels, [](const Label& l) { return l.text.empty(); }); }
 };
+
+struct Point
+{
+	double x, y;
+};
+
+// Where a point of the flat layout goes on the curved display, as if it were on the
+// inside of a visor: very stretched near the side of the screen, and flatter and flatter
+// towards its middle. The bottom corner at the side does not move
+inline Point Curved(const Layout& a_layout, double a_x, double a_y)
+{
+	constexpr double kEyes = -118;  // the height the rows bend around
+
+	const auto strength = std::abs(a_layout.curve) / 50;
+	const auto mirrored = a_layout.curve < 0;
+	const auto x = mirrored ? a_layout.width - a_x : a_x;
+	const auto t = x / a_layout.width;
+	const auto bend = t < 1 ? 2 * t - t * t : 1;
+	const auto side = 1 + strength * 0.28;
+	const auto size = side / (1 + strength * 0.42 * bend);
+	const auto newX = x * (1 + strength * 0.12 * (1 - std::min(t, 1.0)));
+	return { mirrored ? a_layout.width - newX : newX, kEyes * side + (a_y - kEyes) * size - strength * 26 * bend };
+}
 
 inline std::string FormatTime(float a_seconds)
 {
@@ -138,6 +164,7 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 {
 	constexpr double kGap = 4;
 	constexpr double kColumnGap = 10;
+	constexpr double kContrabandGap = 12;  // below the food and drink row
 	constexpr double kMargin = 8;  // of the dark panel, around everything
 
 	Layout out;
@@ -192,10 +219,20 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		part(a_kind, kIcons[a_kind][std::clamp(timer.level, 0, 2)], FormatTime(timer.left), a_x, a_rowTop, a_barTop, a_width, a_height, fraction, color, color);
 	};
 
+	// The lowest one: the bottom never moves, everything else goes on top
+	if (s.showContraband && a_state.contraband) {
+		const auto scale = s.contrabandSize / (kContrabandIcon.bottom - kContrabandIcon.top);
+		y = -s.contrabandSize;
+		out.icons.push_back({ &kContrabandIcon, -scale * kContrabandIcon.left, y - scale * kContrabandIcon.top, scale, kContrabandColor, 1.0 });
+		use(y, s.contrabandSize);
+		y -= kContrabandGap;
+	}
+
 	if (shown[kFood] || shown[kDrink]) {
-		const auto bar = -rowGap - s.barHeight;
-		timerPart(kFood, 0, -row, bar, half, s.barHeight);
-		timerPart(kDrink, right, -row, bar, half, s.barHeight);
+		const auto rowTop = y - row;
+		const auto bar = y - rowGap - s.barHeight;
+		timerPart(kFood, 0, rowTop, bar, half, s.barHeight);
+		timerPart(kDrink, shown[kFood] ? right : 0, rowTop, bar, half, s.barHeight);
 		y = bar - (shown[kRest] ? 1 : 2) * kGap;
 	}
 	if (shown[kRest]) {
@@ -206,7 +243,7 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 
 	const auto upperBar = y - s.barHeight;
 	const auto upperRow = upperBar - rowGap;
-	auto       suitX = right;
+	auto       suitX = 0.0;  // on the left when there is no weight
 	if (s.showWeight && a_state.load.max > 0) {
 		// The game compares them without decimals too
 		const auto current = std::floor(std::max(a_state.load.current, 0.0f));
@@ -216,6 +253,7 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		const auto text = std::to_string(static_cast<int>(current)) + "/" + std::to_string(static_cast<int>(max));
 		if (percent >= s.showWeightAbove) {
 			y = upperRow - kGap;
+			suitX = right;
 			if (s.showTime)
 				suitX = std::max(suitX, partText + textWidth(text) + kColumnGap);
 			part(kLoadText, kWeightIcon, text,
@@ -223,10 +261,10 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		}
 	}
 
-	if (const auto percent = std::floor(std::clamp(a_state.suit, 0.0f, 1.0f) * 100 + 0.5); s.showSuit && percent < 100) {
+	if (const auto percent = std::floor(std::clamp(a_state.suit, 0.0f, 1.0f) * 100 + 0.5); s.showSuit && a_state.suit >= 0 && percent <= s.showSuitBelow) {
 		y = upperRow - kGap;
 		const auto color = percent < s.redBelow ? s.red : percent < s.orangeBelow ? s.orange : s.green;
-		part(kSuitText, kSuitIcon, std::to_string(static_cast<int>(percent)) + "%", suitX, upperRow, upperBar, half, s.barHeight, percent / 100, color, color == s.green ? 0xFFFFFF : color);
+		part(kSuitText, kSuitIcon, std::to_string(static_cast<int>(percent)) + "%", suitX, upperRow, upperBar, std::clamp(s.width - suitX, 0.0, half), s.barHeight, percent / 100, color, color == s.green ? 0xFFFFFF : color);
 	}
 
 	// The rows above the bars, from here upwards. They have small icons
@@ -256,6 +294,8 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 
 	if (s.showAid) {
 		const auto count = std::min({ static_cast<int>(a_state.aids.size()), static_cast<int>(s.maxAid), kMaxAids });
+		if (count > 0 && (!out.labels[kLocalText].text.empty() || !out.labels[kUniversalText].text.empty()))
+			y -= 2 * kGap;  // apart from the clock
 		for (int i = 0; i < count; i++) {
 			y -= step;
 			use(y, textHeight);
@@ -264,13 +304,50 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		}
 	}
 
-	if (s.showContraband && a_state.contraband) {
-		const auto scale = s.contrabandSize / (kContrabandIcon.bottom - kContrabandIcon.top);
-		out.icons.push_back({ &kContrabandIcon, -scale * kContrabandIcon.left, kGap - scale * kContrabandIcon.top, scale, kContrabandColor, 1.0 });
-		use(kGap, s.contrabandSize);
+	if (s.backgroundOpacity > 0 && bottom > top) {
+		auto width = s.width;
+		for (const auto& label : out.labels)
+			if (!label.text.empty())
+				width = std::max(width, label.x + textWidth(label.text));
+		out.rects.insert(out.rects.begin(), { -kMargin, top - kMargin, width + 2 * kMargin, bottom - top + 2 * kMargin, 0x000000, s.backgroundOpacity / 100 });
 	}
-
-	if (s.backgroundOpacity > 0 && bottom > top)
-		out.rects.insert(out.rects.begin(), { -kMargin, top - kMargin, s.width + 2 * kMargin, bottom - top + 2 * kMargin, 0x000000, s.backgroundOpacity / 100 });
+	for (auto& label : out.labels)
+		label.length = textWidth(label.text);
+	out.width = s.width;
+	out.curve = s.curve;
 	return out;
+}
+
+// The outline of a bar or of the panel on the curved display, in short straight steps
+inline std::vector<Point> Outline(const Layout& a_layout, const Rect& a_rect)
+{
+	constexpr int      kSteps = 12;
+	std::vector<Point> points;
+	const auto add = [&](double a_right, double a_down) {
+		points.push_back(Curved(a_layout, a_rect.x + a_rect.w * a_right / kSteps, a_rect.y + a_rect.h * a_down / kSteps));
+	};
+	for (int i = 0; i < kSteps; i++)
+		add(i, 0);
+	for (int i = 0; i < kSteps; i++)
+		add(kSteps, i);
+	for (int i = kSteps; i > 0; i--)
+		add(i, kSteps);
+	for (int i = kSteps; i > 0; i--)
+		add(0, i);
+	return points;
+}
+
+struct Matrix
+{
+	double a = 1, b = 0, c = 0, d = 1, x = 0, y = 0;
+};
+
+// A text cannot be bent, only turned and stretched: from its beginning to its end
+inline Matrix TextMatrix(const Layout& a_layout, const Label& a_label, double a_size)
+{
+	const auto length = std::max(a_label.length, 1.0);
+	const auto start = Curved(a_layout, a_label.x, a_label.y);
+	const auto end = Curved(a_layout, a_label.x + length, a_label.y);
+	const auto below = Curved(a_layout, a_label.x, a_label.y + a_size);
+	return { (end.x - start.x) / length, (end.y - start.y) / length, (below.x - start.x) / a_size, (below.y - start.y) / a_size, start.x, start.y };
 }

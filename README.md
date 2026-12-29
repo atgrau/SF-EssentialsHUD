@@ -19,13 +19,13 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 | Clock | Local time of the planet and universal time (UT) |
 | Aid effects | Medicines and chems that are working, with their time left |
 | Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
-| Spacesuit protection | Only when it is not full |
+| Spacesuit protection | What is left of it against the environment |
 | Contraband | Only when you carry any. In the ship, also when its cargo has any |
 
 - Each bar empties as the time runs out, with the exact time next to its icon.
 - It goes from green to orange below 50% and to red below 20%.
 - The icons are the game's own. Food and drink have one for each level of the status.
-- On foot it is next to the watch and hides together with it. In the ship it has its own position.
+- On foot it is above the watch and hides together with it. In the ship it has its own position.
 - Each indicator can be turned off, and what is not shown leaves no hole.
 
 Food and drink need the Sustenance option turned on in Gameplay Options. Rest works without it.
@@ -51,9 +51,9 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
-| `fX`, `fY` | 345, 1015 | Bottom left corner of the food and drink row, on a 1920x1080 grid whatever your resolution |
+| `fX`, `fY` | 68, 770 | Bottom left corner: everything is stacked upwards from here, on a 1920x1080 grid whatever your resolution |
 | `fScale` | 0.85 | Size of everything |
-| `fWidth` | 200 | Length of the rest bar; food and drink take half each |
+| `fWidth` | 300 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
 | `bShowRest` | 1 | Rest bar |
 | `bShowContraband`, `fContrabandSize` | 1, 22 | Contraband icon |
@@ -61,6 +61,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `fShowWeightAbove` | 0 | Show the weight only from this % of the maximum; 0 = always |
 | `fWeightOrangeAbove`, `fWeightRedAbove` | 85, 100 | When the weight changes color, in % of the maximum |
 | `bShowSuit` | 1 | Spacesuit protection |
+| `fShowSuitBelow` | 100 | Shown only from this percentage down; 100 = always, 99 = only when it is not full |
 | `bShowLocalTime`, `bShowUniversalTime` | 1, 1 | Local time and UT |
 | `b24HourClock` | 1 | 1 = 14:30, 0 = 2:30 PM |
 | `bShowAid`, `fMaxAid` | 1, 4 | Aid effects, and the most lines at once (1 to 8) |
@@ -70,9 +71,10 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `bShowEmpty` | 1 | When you have no status, show its bar empty and its icon in red |
 | `bShowInVehicle` | 1 | Also while driving a vehicle |
 | `bShowInShip` | 1 | Also while flying your ship |
-| `fShipX`, `fShipY` | 70, 660 | Position in the ship |
+| `fShipX`, `fShipY` | 101, 740 | Position in the ship |
 | `fOpacity` | 100 | 0 = invisible, 100 = solid |
-| `fBackgroundOpacity` | 0 | Dark panel behind the bars |
+| `fBackgroundOpacity` | 40 | Dark panel behind everything; 0 = none |
+| `fCurve` | 50 | Curved display, like on a visor; 0 = flat, 100 = the most, below 0 for the right side of the screen |
 | `fOrangeBelow`, `fRedBelow` | 50, 20 | When the color changes, in % of the time left |
 | `sGreen`, `sOrange`, `sRed` | 48FF95, FFB347, FC6270 | Colors |
 

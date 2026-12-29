@@ -96,6 +96,7 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 	Read(values, "fWeightOrangeAbove", s.weightOrangeAbove, 0, 1000);
 	Read(values, "fWeightRedAbove", s.weightRedAbove, 0, 1000);
 	Read(values, "bShowSuit", s.showSuit);
+	Read(values, "fShowSuitBelow", s.showSuitBelow, 0, 100);
 	Read(values, "bShowLocalTime", s.showLocalTime);
 	Read(values, "bShowUniversalTime", s.showUniversalTime);
 	Read(values, "b24HourClock", s.clock24);
@@ -112,6 +113,7 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 	Read(values, "fShowBelowMinutes", s.showBelowMinutes, 0, 1000);
 	Read(values, "fOpacity", s.opacity, 0, 100);
 	Read(values, "fBackgroundOpacity", s.backgroundOpacity, 0, 100);
+	Read(values, "fCurve", s.curve, -100, 100);
 	Read(values, "fOrangeBelow", s.orangeBelow, 0, 100);
 	Read(values, "fRedBelow", s.redBelow, 0, 100);
 	ReadColor(values, "sGreen", s.green);

@@ -195,10 +195,10 @@ namespace
 	{
 		static const auto* value = RE::TESForm::LookupByID<RE::ActorValueInfo>(kSuitValue);
 		if (!value)
-			return 1;
+			return -1;
 		const auto current = a_player->GetActorValue(*value);
 		const auto full = current - a_player->GetModifier(RE::ACTOR_VALUE_MODIFIER::kDamage, *value);
-		return full > 0 ? current / full : 1;
+		return full > 0 ? std::max(current / full, 0.0f) : -1;
 	}
 
 	// The same two times as the menu to sleep and wait
@@ -273,7 +273,7 @@ namespace
 		}
 
 		const auto text = std::format("{}: aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
-			a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
+			a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0 ? "not known" : a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
 		if (std::exchange(last, text) != text)
 			REX::INFO("{}; weight {:.1f}, local time {:.2f}, UT {:.2f}", text, a_state.load.current, a_state.localHour, a_state.universalHour);
 	}
@@ -492,7 +492,23 @@ namespace
 		       format.GetMember("color", &color) && (static_cast<std::int64_t>(Number(color)) & 0xFFFFFF) == kTextColor;
 	}
 
-	void SetText(MovieRoot* a_root, Value& a_field, const Label& a_label, const Settings& s)
+	bool SetMatrix(MovieRoot* a_root, Value& a_object, const Matrix& a_matrix)
+	{
+		Value transform, matrix, now, b;
+		a_root->CreateObject(&matrix, "flash.geom.Matrix");
+		if (!a_object.GetMember("transform", &transform) || !transform.IsObject() || !matrix.IsObject())
+			return false;
+		matrix.SetMember("a", a_matrix.a);
+		matrix.SetMember("b", a_matrix.b);
+		matrix.SetMember("c", a_matrix.c);
+		matrix.SetMember("d", a_matrix.d);
+		matrix.SetMember("tx", a_matrix.x);
+		matrix.SetMember("ty", a_matrix.y);
+		transform.SetMember("matrix", matrix);
+		return transform.GetMember("matrix", &now) && now.IsObject() && now.GetMember("b", &b) && b.IsNumber() && std::abs(b.GetNumber() - a_matrix.b) < 0.01;
+	}
+
+	void SetText(MovieRoot* a_root, Value& a_field, const Layout& a_layout, const Label& a_label, const Settings& s)
 	{
 		static auto style = TextStyle::kTotal;
 
@@ -500,10 +516,19 @@ namespace
 		if (a_label.text.empty())
 			return;
 
+		// Its size is that of the flat field, so first flat and then curved
+		SetMatrix(a_root, a_field, {});
 		a_field.SetMember("width", a_label.w);
 		a_field.SetMember("height", s.textSize * 1.6);
-		a_field.SetMember("x", a_label.x);
-		a_field.SetMember("y", a_label.y);
+		static bool logged = false;
+		const auto  matrix = TextMatrix(a_layout, a_label, s.textSize);
+		const auto  bent = SetMatrix(a_root, a_field, matrix);
+		if (!std::exchange(logged, true))
+			REX::INFO("Curved texts: {}", bent ? "accepted" : "not accepted");
+		if (!bent) {
+			a_field.SetMember("x", matrix.x);
+			a_field.SetMember("y", matrix.y);
+		}
 
 		if (style != TextStyle::kTotal) {
 			WriteText(a_root, a_field, a_label.text, s.textSize, style);
@@ -521,10 +546,9 @@ namespace
 		}
 	}
 
-	void DrawIcon(Value& a_graphics, const Glyph& a_glyph)
+	void DrawIcon(Value& a_graphics, const Layout& a_layout, const Glyph& a_glyph)
 	{
-		const auto x = [&](double a_value) { return Value(a_glyph.x + a_value * a_glyph.scale); };
-		const auto y = [&](double a_value) { return Value(a_glyph.y + a_value * a_glyph.scale); };
+		const auto at = [&](double a_x, double a_y) { return Curved(a_layout, a_glyph.x + a_x * a_glyph.scale, a_glyph.y + a_y * a_glyph.scale); };
 
 		Call(a_graphics, "beginFill", { Value(a_glyph.color), Value(a_glyph.alpha) });
 		std::istringstream path(a_glyph.icon->path);
@@ -536,13 +560,15 @@ namespace
 			}
 			double a = 0, b = 0, c = 0, d = 0;
 			path >> a >> b;
+			const auto p = at(a, b);
 			if (command == 'M') {
-				Call(a_graphics, "moveTo", { x(a), y(b) });
+				Call(a_graphics, "moveTo", { Value(p.x), Value(p.y) });
 			} else if (command == 'L') {
-				Call(a_graphics, "lineTo", { x(a), y(b) });
+				Call(a_graphics, "lineTo", { Value(p.x), Value(p.y) });
 			} else {
 				path >> c >> d;
-				Call(a_graphics, "curveTo", { x(a), y(b), x(c), y(d) });
+				const auto q = at(c, d);
+				Call(a_graphics, "curveTo", { Value(p.x), Value(p.y), Value(q.x), Value(q.y) });
 			}
 		}
 		Call(a_graphics, "endFill");
@@ -615,11 +641,13 @@ namespace
 			Call(graphics, "clear");
 			for (const auto& rect : layout.rects) {
 				Call(graphics, "beginFill", { Value(rect.color), Value(rect.alpha) });
-				Call(graphics, "drawRect", { Value(rect.x), Value(rect.y), Value(rect.w), Value(rect.h) });
+				bool first = true;
+				for (const auto& [x, y] : Outline(layout, rect))
+					Call(graphics, std::exchange(first, false) ? "moveTo" : "lineTo", { Value(x), Value(y) });
 				Call(graphics, "endFill");
 			}
 			for (const auto& icon : layout.icons)
-				DrawIcon(graphics, icon);
+				DrawIcon(graphics, layout, icon);
 		} else if (!std::exchange(reported, true)) {
 			REX::ERROR("The HUD does not allow drawing: only the times will be shown");
 		}
@@ -627,7 +655,7 @@ namespace
 		for (int i = 0; i < kTexts; i++) {
 			auto text = Child(panel, TextName(i).c_str());
 			if (text.IsDisplayObject())
-				SetText(a_root, text, layout.labels[i], s);
+				SetText(a_root, text, layout, layout.labels[i], s);
 		}
 	}
 

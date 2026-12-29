@@ -2,8 +2,10 @@
 // Checks what can be checked without the game, and draws the bars to an SVG
 #include "../src/layout.h"
 
+#include <format>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 
 int failures = 0;
 void Check(bool a_ok, const char* a_what)
@@ -26,16 +28,16 @@ int main(int argc, char** argv)
 {
 	const std::filesystem::path out = argc > 1 ? argv[1] : ".";
 	const Settings              defaults;
-	// Without the empty bars, to look at the other parts one by one
-	const auto d = [] { Settings s; s.showEmpty = false; return s; }();
+	// Without the empty bars, the panel and the curve, to look at the other parts one by one
+	const auto d = [] { Settings s; s.showEmpty = false; s.backgroundOpacity = 0; s.curve = 0; return s; }();
 
 	const auto shipped = LoadSettings("EssentialsHUD.ini");
 	Check(shipped.x == d.x && shipped.y == d.y && shipped.scale == d.scale && shipped.width == d.width && shipped.restBarHeight == d.restBarHeight && shipped.iconSize == d.iconSize && shipped.showRest == d.showRest && shipped.contrabandSize == d.contrabandSize && shipped.barHeight == d.barHeight &&
 			  shipped.textSize == d.textSize && shipped.enabled == d.enabled && shipped.showTime == d.showTime &&
 			  shipped.showIcons == d.showIcons && shipped.showEmpty == defaults.showEmpty && shipped.showInVehicle == d.showInVehicle &&
-			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == d.backgroundOpacity &&
+			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == defaults.backgroundOpacity && shipped.curve == defaults.curve &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
-			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit &&
+			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit && shipped.showSuitBelow == d.showSuitBelow &&
 			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
 			  shipped.orangeBelow == d.orangeBelow && shipped.redBelow == d.redBelow && shipped.green == d.green && shipped.orange == d.orange && shipped.red == d.red,
 		"shipped .ini equals the defaults");
@@ -43,6 +45,7 @@ int main(int argc, char** argv)
 		std::ofstream(out / "t.ini") << "[HUD]\n FX = 100 ; note\nbShowIcons=0\nsRed = #0000ff\nsGreen = zzz\nfScale = abc\nfTextSize = 9999\nfShowBelowMinutes=5\n";
 		auto s = LoadSettings(out / "t.ini");
 		s.showEmpty = false;
+		s.backgroundOpacity = 0;
 		Check(s.x == 100 && !s.showIcons && s.red == 0xFF && s.showBelowMinutes == 5, "changed values are read");
 		Check(s.green == d.green && s.scale == d.scale && s.textSize == 100, "bad values are ignored or limited");
 		Check(LoadSettings(out / "missing.ini").y == d.y, "missing file gives the defaults");
@@ -88,8 +91,11 @@ int main(int argc, char** argv)
 	{
 		auto  s = d;
 		State state;
-		state.suit = 0.996f;
-		Check(MakeLayout(s, state).Empty(), "suit full: nothing");
+		Check(MakeLayout(s, state).Empty(), "suit not known: nothing");
+		state.suit = 1;
+		Check(MakeLayout(s, state).labels[kSuitText].text == "100%", "suit full: shown too");
+		s.showSuitBelow = 99;
+		Check(MakeLayout(s, state).Empty(), "fShowSuitBelow = 99: not when it is full");
 		state.suit = 0.1f;
 		Check(MakeLayout(s, state).labels[kSuitText].text == "10%" && FillColor(MakeLayout(s, state)) == d.red, "suit almost used up");
 		s.showSuit = false;
@@ -128,6 +134,41 @@ int main(int argc, char** argv)
 		Check(without.labels[kFood] == with.labels[kFood] && without.labels[kLoadText].y > with.labels[kLoadText].y, "no hole for the rest bar when it is not shown");
 		Check(with.labels[kSuitText].x > with.labels[kLoadText].x + 9 * d.textSize * 0.6, "a long weight does not touch the suit");
 	}
+	{
+		// Any combination: the panel ends at the same place, on the left and at the bottom
+		auto s = d;
+		s.showEmpty = false;
+		s.curve = 0;
+		s.backgroundOpacity = 40;
+		bool fixed = true;
+		for (int mask = 1; mask < 256; mask++) {
+			State state;
+			for (int i = 0; i < kKinds; i++)
+				if (mask & (1 << i))
+					state.timers[i] = { 500, 900 };
+			if (mask & 8)
+				state.load = { 100, 200 };
+			if (mask & 16)
+				state.suit = 1;
+			state.contraband = mask & 32;
+			if (mask & 64)
+				state.localHour = 14;
+			if (mask & 128)
+				state.aids = { { "Amp", 95 } };
+			const auto layout = MakeLayout(s, state);
+			const auto& panel = layout.rects.front();
+			double      left = 1e9, lowest = -1e9;
+			for (const auto& icon : layout.icons) {
+				left = std::min(left, icon.x + icon.scale * icon.icon->left);
+				lowest = std::max(lowest, icon.y + icon.scale * icon.icon->bottom);
+			}
+			const auto end = panel.y + panel.h;
+			fixed = fixed && std::abs(panel.x + 8) < 1e-9 && left < 6 && end >= 5 && end <= 8 + 1e-9 && lowest <= 1e-9;
+			if (mask & 32 || mask & 3)
+				fixed = fixed && std::abs(end - 8) < 1e-9;
+		}
+		Check(fixed, "whatever is hidden, no holes at the bottom or on the left");
+	}
 	Check(FormatHour(0, true) == "00:00" && FormatHour(14.51f, true) == "14:30" && FormatHour(23.999f, true) == "23:59" && FormatHour(24, true) == "00:00", "hours, 24");
 	Check(FormatHour(0, false) == "12:00 AM" && FormatHour(12.5f, false) == "12:30 PM" && FormatHour(14.51f, false) == "2:30 PM", "hours, 12");
 	{
@@ -142,6 +183,35 @@ int main(int argc, char** argv)
 		Check(universal.labels[kLocalText].text.empty() && universal.labels[kUniversalText].x == both.labels[kLocalText].x, "only UT: in the first place");
 		s.showUniversalTime = false;
 		Check(MakeLayout(s, state).Empty(), "both times off");
+	}
+
+	{
+		auto  s = d;
+		State state;
+		Check(MakeLayout([&] { auto p = s; p.backgroundOpacity = 40; return p; }(), state).Empty(), "no panel with nothing to show");
+		state.timers[kFood] = { 500, 900 };
+		state.load = { 100, 200 };
+		state.aids = { { "A very long name of a medicine", 95 } };
+		s.backgroundOpacity = 40;
+		const auto straight = MakeLayout(s, state);
+		const auto& panel = straight.rects.front();
+		const auto& aid = straight.labels[kFirstAidText];
+		Check(panel.color == 0 && panel.y < aid.y && panel.y + panel.h > 0 && panel.x + panel.w > aid.x + aid.text.size() * s.textSize * 0.6, "the panel is behind everything");
+		const auto same = TextMatrix(straight, aid, s.textSize);
+		Check(std::abs(same.a - 1) < 1e-9 && std::abs(same.b) < 1e-9 && std::abs(same.d - 1) < 1e-9 && std::abs(same.x - aid.x) < 1e-9 && std::abs(same.y - aid.y) < 1e-9, "fCurve = 0: flat");
+		s.curve = 45;
+		const auto bent = MakeLayout(s, state);
+		const auto height = [&](double a_x) { return Curved(bent, a_x, 0).y - Curved(bent, a_x, -100).y; };
+		Check(height(0) > height(100) && height(100) > height(200) && Curved(bent, 0, 0).y > Curved(bent, 200, 0).y && !(bent == straight), "curve: bigger and lower near the side");
+		s.curve = -45;
+		const auto other = MakeLayout(s, state);
+		Check(std::abs(Curved(other, s.width, 0).y - Curved(bent, 0, 0).y) < 1e-9 && std::abs(s.width - Curved(other, s.width - 50, 0).x - Curved(bent, 50, 0).x) < 1e-9, "curve below 0: the other way round");
+		s.curve = 100;
+		const auto most = MakeLayout(s, state);
+		bool order = true;
+		for (int i = -10; i < 400; i++)
+			order = order && Curved(most, i + 1, 0).x > Curved(most, i, 0).x;
+		Check(order, "curve = 100: nothing folds over itself");
 	}
 
 	std::ofstream svg(out / "bars.svg");
@@ -163,29 +233,44 @@ int main(int argc, char** argv)
 			state.suit = 0.12f;
 		} else {
 			state.load = { 2130, 2400 };
+			state.suit = 1;
 			state.contraband = true;
 		}
-		const auto layout = MakeLayout(d, state);
-		svg << "<g transform='translate(" << x << ",215)'>";
+		const auto layout = MakeLayout(defaults, state);
+		svg << "<g transform='translate(" << x << ",250)'>";
+		const auto color = [](std::uint32_t a_color) { return std::format("#{:06X}", a_color); };
 		for (const auto& r : layout.rects) {
-			char color[8];
-			std::snprintf(color, sizeof(color), "#%06X", r.color);
-			svg << "<rect x='" << r.x << "' y='" << r.y << "' width='" << r.w << "' height='" << r.h << "' fill='" << color << "' fill-opacity='" << r.alpha << "'/>";
+			svg << "<polygon fill='" << color(r.color) << "' fill-opacity='" << r.alpha << "' points='";
+			for (const auto& point : Outline(layout, r))
+				svg << point.x << ',' << point.y << ' ';
+			svg << "'/>";
 		}
 		for (const auto& g : layout.icons) {
-			char color[8];
-			std::snprintf(color, sizeof(color), "#%06X", g.color);
-			svg << "<path fill-rule='evenodd' fill='" << color << "' transform='translate(" << g.x << "," << g.y << ") scale(" << g.scale << ")' d='";
-			for (const char* c = g.icon->path; *c; c++) {
-				if (*c == 'F')
-					svg << "'/><path fill-rule='evenodd' fill='" << color << "' transform='translate(" << g.x << "," << g.y << ") scale(" << g.scale << ")' d='";
-				else
-					svg << *c;
+			const auto open = "<path fill-rule='evenodd' fill='" + color(g.color) + "' d='";
+			svg << open;
+			std::istringstream path(g.icon->path);
+			for (char command; path >> command;) {
+				if (command == 'F') {
+					svg << "'/>" << open;
+					continue;
+				}
+				svg << command;
+				for (int i = 0; i < (command == 'Q' ? 2 : 1); i++) {
+					double a = 0, b = 0;
+					path >> a >> b;
+					const auto point = Curved(layout, g.x + a * g.scale, g.y + b * g.scale);
+					svg << ' ' << point.x << ' ' << point.y;
+				}
+				svg << ' ';
 			}
 			svg << "'/>";
 		}
-		for (const auto& l : layout.labels)
-			svg << "<text x='" << l.x << "' y='" << l.y + d.textSize * 0.98 << "' font-family='Arial' font-size='" << d.textSize << "' fill='white'>" << l.text << "</text>";
+		for (const auto& label : layout.labels) {
+			if (label.text.empty())
+				continue;
+			const auto matrix = TextMatrix(layout, label, d.textSize);
+			svg << "<text transform='matrix(" << matrix.a << ' ' << matrix.b << ' ' << matrix.c << ' ' << matrix.d << ' ' << matrix.x << ' ' << matrix.y << ")' y='" << d.textSize * 0.98 << "' font-family='Arial' font-size='" << d.textSize << "' fill='white'>" << label.text << "</text>";
+		}
 		svg << "</g>";
 		x += 300;
 	}
