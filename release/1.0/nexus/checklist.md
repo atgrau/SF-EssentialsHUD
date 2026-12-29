@@ -44,14 +44,13 @@ Textos para copiar en inglés. Pasos en orden.
 
 ## 5. Images
 
-Capturas reales del juego, en inglés y 16:9:
+En la carpeta `images`, por orden:
 
-- [ ] Principal: las tres barras en verde junto al reloj, con un fondo oscuro o liso.
-- [ ] Las barras en naranja y rojo.
-- [ ] `bShowEmpty = 1` con los iconos rojos.
-- [ ] En la nave, con la barra de carga.
-- [ ] Medicinas y traje a la vez.
-- [ ] Un recorte ampliado de las barras.
+- [ ] `1_main.png`: principal, 16:9. A pie, en Mercurio.
+- [ ] `2_designs.png`: los tres diseños.
+- [ ] `3_ship.png`: en la nave, con la carga.
+- [ ] `4_jemison.png`: con medicinas, bajo la lluvia.
+- [ ] `5_live.gif`: la animación. Ya sale en la descripción; súbela también si Nexus la acepta.
 
 Si el mod, las imágenes o los textos se hicieron con ayuda de IA, márcalo en la casilla de contenido generado por IA.
 
