@@ -20,9 +20,8 @@ struct Settings
 	double textSize = 16;
 
 	bool showRest = true;
-	bool showAfflictions = false;  // the watch shows them already
-	double afflictionSize = 22;
 	bool showContraband = true;
+	double contrabandSize = 22;
 
 	bool showWeight = true;  // on foot, what the player carries; in the ship, its cargo
 	double showWeightAbove = 0;

@@ -89,9 +89,8 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 	Read(values, "fBarHeight", s.barHeight, 1, 100);
 	Read(values, "fIconSize", s.iconSize, 6, 200);
 	Read(values, "bShowRest", s.showRest);
-	Read(values, "bShowAfflictions", s.showAfflictions);
-	Read(values, "fAfflictionSize", s.afflictionSize, 6, 200);
 	Read(values, "bShowContraband", s.showContraband);
+	Read(values, "fContrabandSize", s.contrabandSize, 6, 200);
 	Read(values, "bShowWeight", s.showWeight);
 	Read(values, "fShowWeightAbove", s.showWeightAbove, 0, 1000);
 	Read(values, "fWeightOrangeAbove", s.weightOrangeAbove, 0, 1000);

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Checks what can be checked without the game, and draws the bars to an SVG
-#include "../src/afflictions.h"
 #include "../src/layout.h"
 
 #include <fstream>
@@ -15,12 +14,11 @@ void Check(bool a_ok, const char* a_what)
 
 std::uint32_t FillColor(const Layout& a_layout) { return a_layout.rects.back().color; }
 
-// Only the statuses and the afflictions
-Layout TimerLayout(const Settings& s, const Timer (&a_timers)[kKinds], const std::vector<int>& a_afflictions = {})
+// Only the statuses
+Layout TimerLayout(const Settings& s, const Timer (&a_timers)[kKinds])
 {
 	State state;
 	std::ranges::copy(a_timers, state.timers);
-	state.afflictions = a_afflictions;
 	return MakeLayout(s, state);
 }
 
@@ -32,7 +30,7 @@ int main(int argc, char** argv)
 	const auto d = [] { Settings s; s.showEmpty = false; return s; }();
 
 	const auto shipped = LoadSettings("EssentialsHUD.ini");
-	Check(shipped.x == d.x && shipped.y == d.y && shipped.scale == d.scale && shipped.width == d.width && shipped.restBarHeight == d.restBarHeight && shipped.iconSize == d.iconSize && shipped.showRest == d.showRest && shipped.showAfflictions == d.showAfflictions && shipped.afflictionSize == d.afflictionSize && shipped.barHeight == d.barHeight &&
+	Check(shipped.x == d.x && shipped.y == d.y && shipped.scale == d.scale && shipped.width == d.width && shipped.restBarHeight == d.restBarHeight && shipped.iconSize == d.iconSize && shipped.showRest == d.showRest && shipped.contrabandSize == d.contrabandSize && shipped.barHeight == d.barHeight &&
 			  shipped.textSize == d.textSize && shipped.enabled == d.enabled && shipped.showTime == d.showTime &&
 			  shipped.showIcons == d.showIcons && shipped.showEmpty == defaults.showEmpty && shipped.showInVehicle == d.showInVehicle &&
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == d.backgroundOpacity &&
@@ -75,16 +73,6 @@ int main(int argc, char** argv)
 		Check(TimerLayout(s, { off, off, {} }).icons.size() == 1, "Sustenance off: only rest can be empty");
 		Check(TimerLayout(s, { { 60, 900, 0, false }, off, {} }).icons.size() == 2, "Sustenance off: a running status is still shown");
 	}
-	{
-		auto       s = d;
-		Check(TimerLayout(s, { {}, {}, {} }, { 0, 0, 4 }).Empty(), "afflictions are off by default");
-		s.showAfflictions = true;
-		const auto layout = TimerLayout(s, { {}, {}, {} }, { 0, 0, 4 });
-		Check(layout.icons.size() == 3 && layout.icons[2].color == kAfflictionIcons[4].color && !layout.Empty(), "afflictions without statuses");
-		s.showAfflictions = false;
-		Check(TimerLayout(s, { {}, {}, {} }, { 1 }).Empty(), "bShowAfflictions = 0 hides them");
-	}
-
 	{
 		auto       s = d;
 		const auto weight = [&](float a_current, float a_max) { State state; state.load = { a_current, a_max }; return MakeLayout(s, state); };
@@ -154,18 +142,6 @@ int main(int argc, char** argv)
 		Check(universal.labels[kLocalText].text.empty() && universal.labels[kUniversalText].x == both.labels[kLocalText].x, "only UT: in the first place");
 		s.showUniversalTime = false;
 		Check(MakeLayout(s, state).Empty(), "both times off");
-	}
-
-	{
-		// Not constants, so that it runs like in the game
-		int found[std::size(kAfflictionIcons)]{};
-		int others = 0;
-		for (volatile std::uint32_t id = 0x303900; id < 0x303A00; id = id + 1) {
-			const auto type = AfflictionTypeOf(id);
-			type >= 0 ? found[type]++ : others++;
-		}
-		Check(found[0] == 3 && found[1] == 2 && found[2] == 8 && found[3] == 5 && found[4] == 5 && others == 256 - 23, "every affliction has its icon");
-		Check(AfflictionTypeOf(0x30398E) == 1 && AfflictionTypeOf(0x303997) == 3 && AfflictionTypeOf(0) == -1, "afflictions by type");
 	}
 
 	std::ofstream svg(out / "bars.svg");

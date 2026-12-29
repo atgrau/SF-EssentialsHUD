@@ -56,9 +56,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `fWidth` | 200 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
 | `bShowRest` | 1 | Rest bar |
-| `bShowAfflictions` | 0 | 1 = also show your afflictions, which the watch shows already |
-| `fAfflictionSize` | 22 | Size of the affliction and contraband icons |
-| `bShowContraband` | 1 | Contraband icon |
+| `bShowContraband`, `fContrabandSize` | 1, 22 | Contraband icon |
 | `bShowWeight` | 1 | Weight; in the ship, its cargo |
 | `fShowWeightAbove` | 0 | Show the weight only from this % of the maximum; 0 = always |
 | `fWeightOrangeAbove`, `fWeightRedAbove` | 85, 100 | When the weight changes color, in % of the maximum |
@@ -86,7 +84,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 
 ## Technical overview
 
-- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, afflictions and aid items), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
+- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses and aid items), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
 - `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
 - The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.

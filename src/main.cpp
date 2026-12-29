@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Essentials HUD: time, food, drink and rest left, afflictions, aid effects, weight, spacesuit
+// Essentials HUD: time, food, drink and rest left, aid effects, weight, spacesuit
 // protection and contraband, on screen, on foot and in the ship.
 //
 // Two parts that only share a small snapshot:
 //   Collect()  runs in the game's main thread and reads the player
 //   Draw()     runs inside the HUD movie's own update and draws on top of it
-#include "afflictions.h"
 #include "layout.h"
 #include "settings.h"
 
@@ -114,16 +113,6 @@ namespace
 		return *reinterpret_cast<const T*>(a_object + a_offset);
 	}
 
-	// -1 when it is not an affliction
-	int AfflictionType(const RE::MagicItem* a_spell)
-	{
-		for (const auto* keyword : a_spell->keywords) {
-			if (const auto type = keyword ? AfflictionTypeOf(keyword->GetFormID()) : -1; type >= 0)
-				return type;
-		}
-		return -1;
-	}
-
 	bool HasKeyword(const RE::BGSKeywordForm& a_form, std::span<const std::uint32_t> a_ids)
 	{
 		return std::ranges::any_of(a_form.keywords, [&](const auto* a_keyword) {
@@ -139,7 +128,7 @@ namespace
 		if (!list)
 			return;
 
-		std::vector<const RE::MagicItem*> spells;  // each affliction has several effects
+		std::vector<const RE::MagicItem*> spells;  // an item can have several effects
 		std::vector<std::pair<const RE::MagicItem*, float>> aids;
 
 		list->lock.LockRead();
@@ -153,8 +142,6 @@ namespace
 			const auto* spell = Field<const RE::MagicItem*>(effect, 0x58);
 			if (spell && std::ranges::find(spells, spell) == spells.end()) {
 				spells.push_back(spell);
-				if (const auto type = AfflictionType(spell); type >= 0)
-					a_state.afflictions.push_back(type);
 				if (spell->Is(RE::FormType::kALCH) && HasKeyword(*spell, kAidKeywords))
 					aids.push_back({ spell, 0.0f });
 			}
@@ -176,7 +163,6 @@ namespace
 			}
 		}
 		list->lock.UnlockRead();
-		std::ranges::sort(a_state.afflictions);
 
 		for (const auto& [item, left] : aids) {
 			const auto* name = item->GetFullName();
@@ -286,8 +272,8 @@ namespace
 				REX::INFO("{} status ended", kKindNames[kind]);
 		}
 
-		const auto text = std::format("{}: afflictions {}, aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
-			a_state.afflictions.size(), a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
+		const auto text = std::format("{}: aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
+			a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
 		if (std::exchange(last, text) != text)
 			REX::INFO("{}; weight {:.1f}, local time {:.2f}, UT {:.2f}", text, a_state.load.current, a_state.localHour, a_state.universalHour);
 	}

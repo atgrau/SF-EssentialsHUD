@@ -44,7 +44,6 @@ struct Load
 struct State
 {
 	Timer            timers[kKinds];
-	std::vector<int> afflictions;  // indexes of kAfflictionIcons
 	std::vector<Aid> aids;         // the first to end, first
 	Load             load;
 	float            suit = 1;  // protection left, 0 to 1
@@ -134,7 +133,7 @@ inline std::string FormatHour(float a_hour, bool a_24)
 //   ============================
 //   =============  =============
 //   (food) 28:12   (drink) 14:03
-//   (affliction) (contraband)
+//   (contraband)
 inline Layout MakeLayout(const Settings& s, const State& a_state)
 {
 	constexpr double kGap = 4;
@@ -265,18 +264,11 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		}
 	}
 
-	double     x = 0;
-	const auto below = [&](const Icon& a_icon, std::uint32_t a_color) {
-		const auto scale = s.afflictionSize / (a_icon.bottom - a_icon.top);
-		out.icons.push_back({ &a_icon, x - scale * a_icon.left, kGap - scale * a_icon.top, scale, a_color, 1.0 });
-		x += scale * (a_icon.right - a_icon.left) + 4;
-		use(kGap, s.afflictionSize);
-	};
-	if (s.showAfflictions)
-		for (const auto type : a_state.afflictions)
-			below(kAfflictionIcons[type].icon, kAfflictionIcons[type].color);
-	if (s.showContraband && a_state.contraband)
-		below(kContrabandIcon, kContrabandColor);
+	if (s.showContraband && a_state.contraband) {
+		const auto scale = s.contrabandSize / (kContrabandIcon.bottom - kContrabandIcon.top);
+		out.icons.push_back({ &kContrabandIcon, -scale * kContrabandIcon.left, kGap - scale * kContrabandIcon.top, scale, kContrabandColor, 1.0 });
+		use(kGap, s.contrabandSize);
+	}
 
 	if (s.backgroundOpacity > 0 && bottom > top)
 		out.rects.insert(out.rects.begin(), { -kMargin, top - kMargin, s.width + 2 * kMargin, bottom - top + 2 * kMargin, 0x000000, s.backgroundOpacity / 100 });
