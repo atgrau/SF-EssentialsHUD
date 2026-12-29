@@ -19,8 +19,8 @@ Textos para copiar en inglés. Pasos en orden.
 
 ## 1. GitHub (antes que Nexus: la GPL obliga a publicar el código)
 
-- Crear el repositorio **público** y vacío `SF-EssentialsHUD`, sin README ni licencia.
-- Subirlo: `git remote add origin https://github.com/atgrau/SF-EssentialsHUD.git` y `git push -u origin main`.
+- Hacer **público** el repositorio: Settings > General > Danger Zone > Change repository visibility.
+- Activar la web: Settings > Pages > Deploy from a branch > `main`, carpeta `/docs`. Queda en https://atgrau.github.io/SF-EssentialsHUD/
 - **About:** `Starfield HUD for food, drink, rest, afflictions, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
 - **Release:** etiqueta `v1.0`, título `Essentials HUD 1.0`, con `release/1.0/SF_EssentialsHUD_1.0.zip`.
 

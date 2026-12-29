@@ -2,7 +2,9 @@
 
 A small on-screen display for Starfield: food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
-**[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)**
+**[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
+
+![Preview of the display, on foot and in the ship](docs/img/preview.png)
 
 ## What it shows
 

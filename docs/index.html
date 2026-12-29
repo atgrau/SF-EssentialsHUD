@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essentials HUD · Starfield mod</title>
+<meta name="description" content="Food, drink and rest left, afflictions, aid effects, weight, suit protection, contraband and ship cargo, on your HUD.">
+<meta property="og:title" content="Essentials HUD · Starfield mod">
+<meta property="og:description" content="Food, drink and rest left, afflictions, aid effects, weight, suit protection, contraband and ship cargo, on your HUD.">
+<meta property="og:image" content="https://atgrau.github.io/SF-EssentialsHUD/img/preview.png">
+<style>
+:root{
+  --bg:#05080d; --panel:#0b1119; --line:#1b2633; --text:#e6e9ec; --muted:#8e9ba8;
+  --red:#3fe08a; --green:#3fe08a;
+  --font:"Bahnschrift","DIN Alternate","Barlow","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Consolas",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.6}
+a{color:#6fe9a8;text-decoration:none}
+a:hover{text-decoration:underline}
+code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em;background:#111a24;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+
+nav{position:sticky;top:0;z-index:10;background:rgba(5,8,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:28px}
+nav .brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--text);margin-right:auto}
+nav .brand span{color:var(--red)}
+nav a.l{color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+nav a.l:hover{color:var(--text);text-decoration:none}
+.langs{display:flex;gap:2px;border:1px solid var(--line);border-radius:4px;padding:2px}
+.langs button{background:none;border:0;color:var(--muted);font:600 12px var(--font);letter-spacing:.08em;padding:4px 7px;border-radius:3px;cursor:pointer}
+.langs button:hover{color:var(--text)}
+.langs button[aria-pressed="true"]{background:var(--red);color:#04170c}
+
+header.hero{max-width:1100px;margin:0 auto;padding:28px 24px 8px}
+.lead{max-width:780px;margin:28px auto 0;text-align:center}
+.lead p.big{font-size:22px;line-height:1.45;margin:0 0 14px}
+.lead p.lore{color:var(--muted);font-style:italic;margin:0}
+.cta{display:flex;gap:14px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 22px;border-radius:4px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+.btn.primary{background:var(--red);color:#04170c}
+.btn.ghost{border:1px solid var(--line);color:var(--text)}
+.btn:hover{text-decoration:none;filter:brightness(1.12)}
+
+section{max-width:1100px;margin:0 auto;padding:56px 24px 8px}
+h2{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
+h3{font-size:28px;line-height:1.2;margin:0 0 22px;font-weight:600}
+h4{font-size:18px;margin:0 0 8px;font-weight:600;letter-spacing:.02em}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:6px;padding:20px 22px}
+.card p{margin:0;color:#c9d0d6}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:16px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;background:#0e1620}
+tr:last-child td{border-bottom:0}
+td.t1{color:#8fb0c2} td.t2{color:#35b6cf} td.t3{color:#3fe08a}
+.tablewrap{overflow-x:auto}
+.note{font-size:15px;color:var(--muted);margin-top:12px}
+
+@media (max-width:820px){nav a.l{display:none}}
+
+.tech{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.tech{grid-template-columns:1fr}}
+.tech .card{border-top-color:#2f6fa8}
+.tech ul{margin:0;padding-left:18px;color:#c9d0d6}
+.tech li{margin-bottom:6px}
+ol.steps{margin:0;padding-left:20px;color:#c9d0d6}
+ol.steps li{margin-bottom:8px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 26px}
+.stat{flex:1 1 160px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px}
+.stat b{display:block;font-size:26px;font-weight:600}
+.stat span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.shots{grid-template-columns:1fr}}
+.shot{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:radial-gradient(120% 140% at 80% 0%,#33475c 0%,#18222e 55%,#0b1119 100%)}
+.shot svg{display:block;width:100%;height:auto}
+.shot text{font-family:var(--font)}
+.shot figcaption{padding:10px 18px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.t1{font-weight:600}
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+  <a class="brand" href="#">Essentials <span>HUD</span></a>
+  <a class="l" href="#show" data-i18n="show">What it shows</a>
+  <a class="l" href="#settings" data-i18n="set">Settings</a>
+  <a class="l" href="#tech" data-i18n="tech">Technical</a>
+  <a class="l" href="https://github.com/atgrau/SF-EssentialsHUD">GitHub</a>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="es">ES</button>
+    <button type="button" data-lang="fr">FR</button>
+    <button type="button" data-lang="de">DE</button>
+    <button type="button" data-lang="it">IT</button>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <div class="shots">
+<figure class="shot"><svg viewBox="-34 -118 328 240" role="img" aria-label="Essentials HUD"><g><rect x='0' y='44' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='0' y='44' width='120.556' height='4' fill='#48FF95' fill-opacity='0.95'/><rect x='136' y='44' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='136' y='44' width='103.333' height='4' fill='#48FF95' fill-opacity='0.95'/><rect x='0' y='30' width='260' height='8' fill='#FFFFFF' fill-opacity='0.25'/><rect x='0' y='30' width='234.722' height='8' fill='#48FF95' fill-opacity='0.95'/><rect x='0' y='-16' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='0' y='-16' width='97.0435' height='4' fill='#48FF95' fill-opacity='0.95'/><rect x='136' y='-16' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='136' y='-16' width='105.4' height='4' fill='#48FF95' fill-opacity='0.95'/><path fill-rule='evenodd' fill='#48FF95' transform='translate(11.3419,66.5806) scale(0.774194)' d='M -5.9 -12.3 L -0.65 -16.25 L 4.55 -12.3 L 4.7 -12.05 L 4.65 -11.75 L 4.4 -11.6 L 4.05 -11.7 L -0.65 -15.3 L -5.45 -11.7 Q -5.55 -11.6 -5.7 -11.6 Q -5.9 -11.6 -6 -11.75 L -6.1 -12 L -5.9 -12.3 M -6.15 -9.7 L -0.65 -13.9 L 4.8 -9.7 L 5.15 -9.15 L 5 -8.65 L 4.45 -8.3 L 3.85 -8.45 L -0.65 -11.9 L -5.2 -8.45 L -5.75 -8.3 L -6.3 -8.65 L -6.45 -9.15 L -6.15 -9.7 M -4.4 3.15 L -4.15 3.2 L -3.05 3.1 L -1.75 4.45 L -6.85 9.6 L -7.05 10 L -6.85 10.45 L -6.4 10.6 L -6 10.45 L -0.5 4.95 L 1.5 5.05 L 1.85 4.95 L 3 4.1 L 5.05 1 Q 6.25 -1.2 6.25 -1.65 L 6.2 -2.15 L 6.15 -2.3 L 6.05 -2.45 L 5.65 -2.65 Q 5.35 -2.65 5.2 -2.45 L -0.8 3.55 L -2.2 2.2 L -2.15 1.2 L -2.15 0.85 L -2.3 0.5 L -5.9 -2.7 L -6 -2.7 L -6.1 -2.7 L -6.15 -2.55 L -3.5 0.6 L -3.5 0.65 L -3.6 0.8 L -3.85 0.95 L -6.65 -1.55 L -6.75 -1.6 L -6.9 -1.55 L -6.9 -1.35 L -4.35 1.45 L -4.35 1.55 L -4.45 1.75 L -4.7 1.85 L -7.85 -0.8 L -7.9 -0.85 L -8 -0.8 L -8.05 -0.65 L -4.8 2.95 L -4.4 3.15 M 7.2 -4.15 Q 10.4 -0.95 10.4 3.6 Q 10.4 8.25 7.2 11.5 Q 3.9 14.75 -0.65 14.75 Q -5.3 14.75 -8.5 11.5 Q -11.8 8.25 -11.8 3.6 Q -11.8 -0.95 -8.5 -4.15 L -7.45 -5.15 L -0.65 -10.3 L 6.1 -5.15 L 6.05 -5.15 L 7.2 -4.15 M 5.3 10 L 5.15 9.6 L 1.2 5.65 L -0.3 5.55 L -0.45 5.7 L 4.3 10.45 L 4.7 10.6 L 5.15 10.45 L 5.3 10'/><path fill-rule='evenodd' fill='#48FF95' transform='translate(147.386,65.644) scale(0.837696)' d='M -6.2 -9.7 L -0.65 -13.9 L 4.75 -9.7 L 5.1 -9.15 L 4.95 -8.65 L 4.45 -8.3 L 3.85 -8.45 L -0.65 -11.9 L -5.25 -8.45 L -5.8 -8.3 Q -6.15 -8.35 -6.35 -8.65 L -6.45 -9.15 L -6.2 -9.7 M 7.15 -4.15 Q 10.4 -0.95 10.4 3.6 Q 10.4 8.25 7.15 11.5 Q 3.9 14.75 -0.65 14.75 Q -5.3 14.75 -8.55 11.5 Q -11.8 8.25 -11.8 3.6 Q -11.8 -0.95 -8.55 -4.15 L -7.45 -5.2 L -7.5 -5.2 L -0.65 -10.3 L 6.05 -5.2 L 7.15 -4.15 M 3.4 9.25 Q 4.6 8.15 4.6 6.5 Q 4.6 5.5 4.1 4.7 L 0.7 -0.95 L -2.7 4.7 Q -3.2 5.55 -3.2 6.5 Q -3.2 8.15 -2.05 9.25 Q -0.95 10.45 0.7 10.45 Q 2.3 10.45 3.4 9.25 M 0.7 9.7 Q -0.55 9.6 -1.4 8.7 Q -2.35 7.8 -2.45 6.7 L -2.35 6.35 L -2.05 6.2 L -1.75 6.25 L -1.55 6.55 Q -1.5 7.45 -0.9 8.1 Q -0.2 8.8 0.8 8.85 L 1.05 9 L 1.15 9.3 L 1 9.6 L 0.7 9.7 M -2.8 0.75 Q -2.25 0.25 -2.25 -0.45 L -2.5 -1.2 L -4 -3.75 L -5.55 -1.2 L -5.75 -0.45 Q -5.75 0.25 -5.25 0.75 Q -4.75 1.25 -4 1.25 Q -3.3 1.25 -2.8 0.75 M -4.05 0.7 Q -4.6 0.65 -4.85 0.4 Q -5.25 0.05 -5.25 -0.4 L -5.15 -0.6 L -5 -0.75 L -4.8 -0.6 L -4.7 -0.45 L -4.45 -0.05 Q -4.3 0.15 -4 0.2 L -3.8 0.3 L -3.7 0.45 L -3.85 0.65 L -4.05 0.7'/><path fill-rule='evenodd' fill='#48FF95' transform='translate(11.4707,9.86826) scale(0.958084)' d='M 7.15 -4.15 Q 10.4 -0.95 10.4 3.6 Q 10.4 8.25 7.15 11.5 Q 3.9 14.75 -0.65 14.75 Q -5.3 14.75 -8.5 11.5 Q -11.8 8.25 -11.8 3.6 Q -11.8 -0.95 -8.5 -4.15 L -7.45 -5.15 L -7.5 -5.15 L -0.65 -10.3 L 6.1 -5.15 L 6.05 -5.15 L 7.15 -4.15 M 5.61 5.59 Q 5.06 7.36 3.68 8.59 Q 2.3 9.81 0.48 10.14 Q -1.34 10.47 -3.06 9.81 Q -4.79 9.15 -5.92 7.69 Q -7.05 6.23 -7.26 4.39 Q -7.47 2.56 -6.69 0.88 Q -5.92 -0.8 -4.38 -1.83 Q -2.85 -2.86 -1 -2.94 Q -1.82 -2.28 -2.33 -1.35 Q -2.84 -0.42 -2.96 0.63 Q -3.09 1.68 -2.8 2.7 Q -2.52 3.72 -1.87 4.56 Q -1.22 5.39 -0.31 5.92 Q 0.61 6.45 1.66 6.6 Q 2.7 6.74 3.73 6.48 Q 4.76 6.22 5.61 5.59'/><path fill-rule='evenodd' fill='#FFFFFF' transform='translate(10.8,-35.9125) scale(1.5)' d='M -5.95 0 L 5.95 0 L 8 8 L -8 8 L -5.95 0 '/><path fill-rule='evenodd' fill='#FFFFFF' transform='translate(10.8,-35.9125) scale(1.5)' d=' M 1.8 0.35 Q 2.6 -0.4 2.6 -1.45 Q 2.6 -2.45 1.8 -3.25 Q 1.05 -4 0 -4 Q -1 -4 -1.8 -3.25 Q -2.55 -2.45 -2.55 -1.45 Q -2.55 -0.4 -1.8 0.35 Q -1 1.05 0 1.05 Q 1.05 1.05 1.8 0.35 M 4 -1.45 Q 4 0.15 2.8 1.25 Q 1.65 2.55 0 2.55 Q -1.6 2.55 -2.8 1.25 Q -4 0.15 -4 -1.45 Q -4 -3.15 -2.8 -4.35 Q -1.6 -5.45 0 -5.45 Q 1.65 -5.45 2.8 -4.35 Q 4 -3.15 4 -1.45'/><path fill-rule='evenodd' fill='#FFFFFF' transform='translate(134.8,-46) scale(1.2)' d='M 20 10 Q 20 12.05 19.2 13.9 Q 18.45 15.7 17.05 17.05 Q 15.7 18.45 13.9 19.2 Q 12.05 20 10 20 Q 7.95 20 6.1 19.2 Q 4.3 18.45 2.95 17.05 Q 1.55 15.7 0.8 13.9 Q 0 12.05 0 10 Q 0 7.95 0.8 6.1 Q 1.55 4.3 2.95 2.95 Q 4.3 1.55 6.1 0.8 Q 7.95 0 10 0 Q 12.05 0 13.9 0.8 Q 15.7 1.55 17.05 2.95 Q 18.45 4.3 19.2 6.1 Q 20 7.95 20 10 M 9.95 4.7 Q 11.15 5.55 12.8 5.65 Q 14.35 5.75 15.7 5.15 L 15.85 5.05 L 16.05 5 L 16.05 10.15 Q 16.05 11.45 15.65 12.7 Q 15.25 13.95 14.45 15 L 12.65 16.65 Q 11.5 17.3 10.2 17.35 L 7.9 16.9 L 6.35 15.8 Q 5.1 14.65 4.45 12.95 Q 3.85 11.35 3.85 9.5 L 3.9 7.25 L 3.9 5 L 4.35 5.25 Q 5.65 5.9 7.2 5.75 Q 8.8 5.6 9.95 4.7 M 9.85 16.1 L 9.85 6.4 L 7.9 7.15 Q 6.9 7.35 5.85 7.15 L 5.2 7.05 L 5.2 10.1 L 5.65 12.35 Q 6.05 13.5 6.85 14.45 L 7.8 15.3 L 8.75 15.85 L 9.85 16.1'/><path fill-rule='evenodd' fill='#FFFFFF' transform='translate(-0,-73.6) scale(0.8)' d='M 20 10 Q 20 12.05 19.2 13.9 Q 18.45 15.7 17.05 17.05 Q 15.7 18.45 13.9 19.2 Q 12.05 20 10 20 Q 7.95 20 6.1 19.2 Q 4.3 18.45 2.95 17.05 Q 1.55 15.7 0.8 13.9 Q 0 12.05 0 10 Q 0 7.95 0.8 6.1 Q 1.55 4.3 2.95 2.95 Q 4.3 1.55 6.1 0.8 Q 7.95 0 10 0 Q 12.05 0 13.9 0.8 Q 15.7 1.55 17.05 2.95 Q 18.45 4.3 19.2 6.1 Q 20 7.95 20 10 M 11.55 8.45 L 16.15 8.45 L 16.15 11.55 L 11.55 11.55 L 11.55 16.15 L 8.45 16.15 L 8.45 11.55 L 3.85 11.55 L 3.85 8.45 L 8.45 8.45 L 8.45 3.85 L 11.5 3.85 L 11.55 3.85 L 11.55 8.45'/><path fill-rule='evenodd' fill='#FFFFFF' transform='translate(-0,-96.8) scale(0.8)' d='M 20 10 Q 20 12.05 19.2 13.9 Q 18.45 15.7 17.05 17.05 Q 15.7 18.45 13.9 19.2 Q 12.05 20 10 20 Q 7.95 20 6.1 19.2 Q 4.3 18.45 2.95 17.05 Q 1.55 15.7 0.8 13.9 Q 0 12.05 0 10 Q 0 7.95 0.8 6.1 Q 1.55 4.3 2.95 2.95 Q 4.3 1.55 6.1 0.8 Q 7.95 0 10 0 Q 12.05 0 13.9 0.8 Q 15.7 1.55 17.05 2.95 Q 18.45 4.3 19.2 6.1 Q 20 7.95 20 10 M 11.55 8.45 L 16.15 8.45 L 16.15 11.55 L 11.55 11.55 L 11.55 16.15 L 8.45 16.15 L 8.45 11.55 L 3.85 11.55 L 3.85 8.45 L 8.45 8.45 L 8.45 3.85 L 11.5 3.85 L 11.55 3.85 L 11.55 8.45'/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d='M -0.3 -0.45 L -6.05 5.3 Q -6.6 5.9 -6.6 6.75 Q -6.6 7.55 -6.05 8.15 L -4.9 9.3 Q -4.3 9.85 -3.45 9.85 Q -2.65 9.85 -2.05 9.3 L 3.65 3.55 Q 4.25 2.95 4.25 2.15 Q 4.25 1.3 3.65 0.7 L 2.5 -0.45 Q 1.95 -1 1.1 -1 Q 0.25 -1 -0.3 -0.45 M -15.05 13.5 L 0 -13.45 L 15.05 13.5 L -15.05 13.5 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -1.2 2.3 L -0.45 3 L -1.2 3.7 L -1.9 3 L -1.2 2.3 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M 0.95 4.4 L 0.25 5.1 L -0.45 4.4 L 0.25 3.7 L 0.95 4.4 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -2.6 3.75 L -1.9 4.45 L -2.6 5.15 L -3.3 4.45 L -2.6 3.75 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -1.2 6.55 L -1.9 5.85 L -1.2 5.15 L -0.5 5.85 L -1.2 6.55 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M 12.5 12 L 0 -10.45 L -12.5 12 L 12.5 12 M -15.05 13.5 L 0 -13.5 L 15.05 13.5 L -15.05 13.5 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M 3.6 0.75 L 2.45 -0.4 Q 1.9 -0.95 1.05 -0.95 Q 0.2 -0.95 -0.35 -0.4 L -6.1 5.35 Q -6.65 5.95 -6.65 6.8 Q -6.65 7.6 -6.1 8.2 L -4.95 9.3 Q -4.35 9.9 -3.5 9.9 Q -2.7 9.9 -2.1 9.3 L 3.6 3.6 Q 4.2 3 4.2 2.2 Q 4.2 1.35 3.6 0.75 M -10 10.55 L -0.05 -7.25 L 9.9 10.55 L -10 10.55 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -1.25 2.35 L -0.5 3.05 L -1.25 3.75 L -1.95 3.05 L -1.25 2.35 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M 0.9 4.45 L 0.2 5.15 L -0.5 4.45 L 0.2 3.75 L 0.9 4.45 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -3.35 4.5 L -2.65 3.8 L -1.95 4.5 L -2.65 5.2 L -3.35 4.5 '/><path fill-rule='evenodd' fill='#C33B29' transform='translate(12.263,95) scale(0.814815)' d=' M -1.25 6.6 L -1.95 5.9 L -1.25 5.2 L -0.55 5.9 L -1.25 6.6'/><path fill-rule='evenodd' fill='#C96C2A' transform='translate(40.7889,94.9593) scale(0.814815)' d='M -1.25 -0.7 Q -1.45 -0.05 -1.1 0.55 Q -0.7 1.2 0.1 1.25 Q 0.85 1.3 1.35 0.75 Q 1.95 0.15 1.75 -0.65 L 1.5 -1.3 L 0.25 -3.65 L -0.55 -2.25 L -1.25 -0.7 M 0.7 6.85 Q 0.4 7.95 1 8.8 Q 1.65 9.75 2.85 9.9 Q 4 10 4.85 9.15 Q 5.8 8.15 5.4 6.95 L 5.05 5.85 L 3.05 2.2 L 1.85 4.4 Q 1.1 5.75 0.7 6.85 M -2.85 7.9 Q -1.8 8 -1.05 7.25 Q -0.25 6.45 -0.55 5.25 L -0.9 4.3 Q -1.75 2.45 -2.7 1 L -3.8 2.95 L -4.8 5.2 Q -5.1 6.15 -4.55 6.95 Q -3.95 7.8 -2.85 7.9 M -15.05 13.55 L 0 -13.45 L 15.05 13.55 L -15.05 13.55'/><path fill-rule='evenodd' fill='#CDB223' transform='translate(69.3148,94.9593) scale(0.814815)' d='M 5.2 6.8 L 4 6.9 L 4.1 7.9 L 5.3 7.75 L 5.2 6.8 M -5.35 4.35 L -8.3 9.7 L -2.35 9.7 L -5.35 4.35 M 1.2 -0.8 L 0.4 -1.4 L -0.5 -0.15 L 0.3 0.45 L 1.2 -0.8 M 4.05 1.85 L 2.7 2.6 L 3.2 3.5 L 4.55 2.7 L 4.05 1.85 M 1.85 3.1 L -0.05 4.2 L 0.45 5.1 L 2.3 4 L 1.85 3.1 M -0.3 1.25 L -1.1 0.65 L -2.2 2.15 L -1.4 2.75 L -0.3 1.25 M -2 3.55 L -2.8 2.95 L -4 4.55 L -3.45 5.5 L -2 3.55 M -2.65 6.9 L -0.4 5.6 L -0.9 4.7 L -3.15 6.05 L -2.65 6.9 M -2.3 7.6 L -1.75 8.55 L 0.4 8.3 L 0.3 7.35 L -2.3 7.6 M 1.3 7.2 L 1.4 8.2 L 3.1 8 L 3 7.05 L 1.3 7.2 M -15.05 13.55 L 0 -13.45 L 15.05 13.55 L -15.05 13.55'/><path fill-rule='evenodd' fill='#68A1B9' transform='translate(97.9592,94.9388) scale(0.816327)' d='M 6 8.5 L 6.4 8.4 Q 6.9 8.35 7.05 7.8 Q 7.2 7.4 6.95 7 L 6.15 6.45 L 5.55 6.45 Q 4.7 6.45 4.05 5.95 L 1.75 4.1 L 1.7 4.05 L 1.7 4.35 L 1.25 4.25 L 1.5 5 L 0.85 4.85 L 1.1 5.4 L 0.55 5.35 L 0.55 5.4 L 3.35 7.65 L 3.6 8 L 3.9 8.8 L 3.9 8.95 L 4.2 9.6 L 5.35 9.85 L 5.95 9.2 L 5.95 8.7 L 5.95 8.5 L 6 8.5 M -0.8 -1.3 L 0.05 2.95 L 0.85 -1.3 L -0.8 -1.3 M -0.65 5.6 L -0.55 5.2 L -0.5 5.15 L -1.1 5.25 L -0.75 4.65 L -1.55 4.7 L -1.35 4.3 L -1.6 4.2 L -1.7 4.25 L -3.95 5.95 Q -4.6 6.45 -5.55 6.45 L -6 6.4 Q -6.75 6.5 -7 7.2 Q -7.15 7.75 -6.8 8.15 L -6.2 8.45 L -5.9 8.5 L -5.9 9 Q -5.9 9.65 -5.2 9.9 Q -4.45 10.1 -4.05 9.45 L -3.8 8.8 L -3.4 7.85 L -2.8 7.25 L -1.1 6 L -0.65 5.6 M 3.55 1 L 2.85 0.3 L 0.6 3.25 L 3.55 1 M -3.45 1 L -0.5 3.25 L -2.8 0.3 L -3.45 1 M -15 13.55 L 0.05 -13.4 L 15.1 13.55 L -15 13.55'/><path fill-rule='evenodd' fill='#AF96CF' transform='translate(126.612,94.9388) scale(0.816327)' d='M -1.3 8.4 Q -1.8 7.85 -1.8 7.15 L -1.8 4.15 L 1.7 4.15 L 1.7 7.15 Q 1.7 7.85 1.2 8.4 Q 0.65 8.9 -0.05 8.9 Q -0.8 8.9 -1.3 8.4 '/><path fill-rule='evenodd' fill='#AF96CF' transform='translate(126.612,94.9388) scale(0.816327)' d=' M 1.9 9.1 Q 2.7 8.3 2.7 7.15 L 2.7 0.15 Q 2.7 -0.95 1.9 -1.8 Q 1.1 -2.6 -0.05 -2.6 Q -1.2 -2.6 -2 -1.8 Q -2.8 -1 -2.8 0.15 L -2.8 7.15 Q -2.8 8.3 -2 9.1 Q -1.2 9.9 -0.05 9.9 Q 1.1 9.9 1.9 9.1 M -15.1 13.55 L -0.05 -13.4 L 15 13.55 L -15.1 13.55'/><path fill-rule='evenodd' fill='#FDCC24' transform='translate(260,95) scale(1.375)' d='M -11.1 -8 L 0 -8 L 0 8 L -16 8 L -16 -3.2 L -12.55 0.25 L -12.55 4.55 L -3.45 4.55 L -3.45 -4.55 L -7.65 -4.55 L -11.1 -8 M -16 -8 L -14.8 -8 L -7.5 -0.7 L -5.65 -2.5 L -5.65 2.35 L -10.5 2.35 L -8.7 0.5 L -16 -6.8 L -16 -8'/><text x='27.6' y='72.08' font-size='16' fill='white'>58:20</text><text x='163.6' y='72.08' font-size='16' fill='white'>25:00</text><text x='27.6' y='18.08' font-size='16' fill='white'>21:40</text><text x='27.6' y='-27.92' font-size='16' fill='white'>180 / 230</text><text x='163.6' y='-27.92' font-size='16' fill='white'>85%</text><text x='22' y='-59.52' font-size='16' fill='white'>1:35  Amp</text><text x='22' y='-82.72' font-size='16' fill='white'>4:32  Heart+</text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text></g></svg><figcaption data-i18n="foot1">On foot</figcaption></figure>
+<figure class="shot"><svg viewBox="-34 -118 328 240" role="img" aria-label="Essentials HUD"><g><rect x='0' y='44' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='0' y='44' width='117.111' height='4' fill='#48FF95' fill-opacity='0.95'/><rect x='136' y='44' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='136' y='44' width='122.278' height='4' fill='#48FF95' fill-opacity='0.95'/><rect x='0' y='-16' width='124' height='4' fill='#FFFFFF' fill-opacity='0.25'/><rect x='0' y='-16' width='110.05' height='4' fill='#FFB347' fill-opacity='0.95'/><path fill-rule='evenodd' fill='#48FF95' transform='translate(11.4707,63.8683) scale(0.958084)' d='M 7.15 -4.15 Q 10.4 -0.95 10.4 3.6 Q 10.4 8.25 7.15 11.5 Q 3.9 14.75 -0.65 14.75 Q -5.3 14.75 -8.5 11.5 Q -11.8 8.25 -11.8 3.6 Q -11.8 -0.95 -8.5 -4.15 L -7.45 -5.15 L -7.5 -5.15 L -0.65 -10.3 L 6.1 -5.15 L 6.05 -5.15 L 7.15 -4.15 M -4.45 3.15 L -4.15 3.2 L -3.1 3.1 L -1.75 4.45 L -6.85 9.6 L -7.05 10 L -6.85 10.45 L -6.4 10.6 L -6 10.45 L -0.5 4.95 L 1.45 5.05 L 1.85 4.95 L 3 4.1 L 5 1 L 6.25 -1.65 L 6.2 -2.15 L 6.15 -2.3 L 6.05 -2.45 L 5.6 -2.65 Q 5.35 -2.65 5.2 -2.45 L -0.9 3.55 L -2.25 2.2 L -2.2 1.2 L -2.2 0.85 L -2.35 0.5 L -5.95 -2.7 L -6 -2.7 L -6.1 -2.7 L -6.15 -2.55 L -3.5 0.6 L -3.5 0.65 L -3.65 0.8 L -3.85 0.95 L -6.7 -1.55 L -6.75 -1.6 L -6.9 -1.55 L -6.9 -1.35 L -4.4 1.45 L -4.4 1.55 L -4.55 1.75 L -4.75 1.85 L -7.85 -0.8 L -7.95 -0.85 L -8.05 -0.8 L -8.1 -0.65 L -4.8 2.95 L -4.45 3.15 M 5.3 10 L 5.15 9.6 L 1.15 5.65 L -0.3 5.55 L -0.5 5.7 L 4.25 10.45 L 4.7 10.6 L 5.15 10.45 L 5.3 10'/><path fill-rule='evenodd' fill='#48FF95' transform='translate(147.342,66.5806) scale(0.774194)' d='M -5.9 -12.3 L -0.65 -16.25 L 4.55 -12.3 L 4.7 -12.05 L 4.65 -11.75 L 4.4 -11.6 L 4.05 -11.7 L -0.65 -15.3 L -5.45 -11.7 Q -5.55 -11.6 -5.7 -11.6 L -6 -11.75 L -6.1 -12 L -5.9 -12.3 M -6.15 -9.7 L -0.65 -13.9 L 4.8 -9.7 L 5.15 -9.15 L 5 -8.65 L 4.45 -8.3 L 3.85 -8.45 L -0.65 -11.9 L -5.2 -8.45 L -5.75 -8.3 L -6.3 -8.65 L -6.45 -9.15 L -6.15 -9.7 M 7.2 -4.15 Q 10.4 -0.95 10.4 3.6 Q 10.4 8.25 7.2 11.5 Q 3.9 14.75 -0.65 14.75 Q -5.3 14.75 -8.5 11.5 Q -11.8 8.25 -11.8 3.6 Q -11.8 -0.95 -8.5 -4.15 L -7.45 -5.2 L -0.65 -10.3 L 6.1 -5.2 L 6.05 -5.2 L 7.2 -4.15 M -4.05 0.7 Q -4.6 0.65 -4.85 0.4 L -5.2 -0.4 L -5.15 -0.6 L -4.95 -0.75 L -4.8 -0.6 L -4.7 -0.45 L -4.45 -0.05 Q -4.3 0.15 -4 0.2 L -3.75 0.3 L -3.7 0.45 L -3.85 0.65 L -4.05 0.7 M -2.75 0.75 Q -2.25 0.25 -2.25 -0.45 L -2.45 -1.2 L -4 -3.75 L -5.55 -1.2 L -5.7 -0.45 Q -5.7 0.25 -5.2 0.75 Q -4.7 1.25 -4 1.25 Q -3.3 1.25 -2.75 0.75 M 0.7 9.7 Q -0.55 9.6 -1.4 8.7 Q -2.25 7.8 -2.45 6.7 L -2.3 6.35 L -2.05 6.2 L -1.75 6.25 L -1.55 6.55 Q -1.5 7.45 -0.8 8.1 Q -0.15 8.8 0.8 8.85 L 1.05 9 L 1.15 9.3 L 1 9.6 L 0.7 9.7 M 3.5 9.25 Q 4.6 8.15 4.6 6.5 Q 4.6 5.5 4.2 4.7 L 0.75 -0.95 L -2.7 4.7 Q -3.2 5.55 -3.2 6.5 Q -3.2 8.15 -2 9.25 Q -0.85 10.45 0.75 10.45 Q 2.35 10.45 3.5 9.25'/><path fill-rule='evenodd' fill='#FFB347' transform='translate(10.8,-35.9125) scale(1.5)' d='M -5.95 0 L 5.95 0 L 8 8 L -8 8 L -5.95 0 '/><path fill-rule='evenodd' fill='#FFB347' transform='translate(10.8,-35.9125) scale(1.5)' d=' M 1.8 0.35 Q 2.6 -0.4 2.6 -1.45 Q 2.6 -2.45 1.8 -3.25 Q 1.05 -4 0 -4 Q -1 -4 -1.8 -3.25 Q -2.55 -2.45 -2.55 -1.45 Q -2.55 -0.4 -1.8 0.35 Q -1 1.05 0 1.05 Q 1.05 1.05 1.8 0.35 M 4 -1.45 Q 4 0.15 2.8 1.25 Q 1.65 2.55 0 2.55 Q -1.6 2.55 -2.8 1.25 Q -4 0.15 -4 -1.45 Q -4 -3.15 -2.8 -4.35 Q -1.6 -5.45 0 -5.45 Q 1.65 -5.45 2.8 -4.35 Q 4 -3.15 4 -1.45'/><path fill-rule='evenodd' fill='#FDCC24' transform='translate(260,95) scale(1.375)' d='M -11.1 -8 L 0 -8 L 0 8 L -16 8 L -16 -3.2 L -12.55 0.25 L -12.55 4.55 L -3.45 4.55 L -3.45 -4.55 L -7.65 -4.55 L -11.1 -8 M -16 -8 L -14.8 -8 L -7.5 -0.7 L -5.65 -2.5 L -5.65 2.35 L -10.5 2.35 L -8.7 0.5 L -16 -6.8 L -16 -8'/><text x='27.6' y='72.08' font-size='16' fill='white'>14:10</text><text x='163.6' y='72.08' font-size='16' fill='white'>118:20</text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='27.6' y='-27.92' font-size='16' fill='white'>2130 / 2400</text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text><text x='0' y='15.68' font-size='16' fill='white'></text></g></svg><figcaption data-i18n="ship">In your ship</figcaption></figure>
+  </div>
+  <p class="note" data-i18n="prev">Preview drawn by the mod itself. In the game, the text uses the game’s font.</p>
+  <div class="lead"><p class="big" data-i18n="big">Know when to eat, drink and sleep, what ails you and how much more you can carry, without opening a menu.</p></div>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.0</a>
+    <a class="btn ghost" href="https://github.com/atgrau/SF-EssentialsHUD" data-i18n="gh">Source on GitHub</a>
+  </div>
+</header>
+
+<section id="show">
+  <h2 data-i18n="show">What it shows</h2>
+  <h3 data-i18n="t1">Your condition, at a glance</h3>
+  <div class="tablewrap"><table>
+    <tr><th data-i18n="ind">Indicator</th><th data-i18n="when">What you see</th></tr>
+    <tr><td class="t3" data-i18n="r.0.0">Food, drink and rest</td><td data-i18n="r.0.1">Exact time left and a bar: green, orange below 50%, red below 20%</td></tr>
+    <tr><td class="t3" data-i18n="r.1.0">Afflictions</td><td data-i18n="r.1.1">One icon for each, with the color of its type</td></tr>
+    <tr><td class="t3" data-i18n="r.2.0">Aid effects</td><td data-i18n="r.2.1">The medicines and chems that are working, with their time left</td></tr>
+    <tr><td class="t3" data-i18n="r.3.0">Weight</td><td data-i18n="r.3.1">What you carry and your maximum. Orange near the limit, red above it</td></tr>
+    <tr><td class="t3" data-i18n="r.4.0">Ship cargo</td><td data-i18n="r.4.1">In your ship, the cargo and its capacity instead of your weight</td></tr>
+    <tr><td class="t3" data-i18n="r.5.0">Suit protection</td><td data-i18n="r.5.1">Only when the environment is wearing it down</td></tr>
+    <tr><td class="t3" data-i18n="r.6.0">Contraband</td><td data-i18n="r.6.1">Only when you carry any, or your ship does while you fly it</td></tr>
+  </table></div>
+  <p class="note" data-i18n="note1">Food and drink need the Sustenance option turned on in Gameplay Options. It only displays: no item, status or game rule is changed.</p>
+</section>
+
+<section id="settings">
+  <h2 data-i18n="set">Settings</h2>
+  <h3 data-i18n="t2">Make it yours, with the game open</h3>
+  <div class="cards">
+    <div class="card"><h4 data-i18n="s.0.0">Every part, on or off</h4><p data-i18n="s.0.1">Each indicator has its own switch in <code>EssentialsHUD.ini</code>.</p></div>
+    <div class="card"><h4 data-i18n="s.1.0">Position and size</h4><p data-i18n="s.1.1">One position on foot and another in the ship. Scale, lengths, icons and text can be changed.</p></div>
+    <div class="card"><h4 data-i18n="s.2.0">Colors and limits</h4><p data-i18n="s.2.1">Choose the colors and when they change, or show something only when it matters.</p></div>
+  </div>
+  <p class="note" data-i18n="note2">Changes are applied about two seconds after saving the file.</p>
+</section>
+
+<section id="tech">
+  <h2 data-i18n="tech">Technical</h2>
+  <h3 data-i18n="t3">How it is built</h3>
+  <div class="tech">
+    <div class="card"><h4 data-i18n="k.0.0">An SFSE plugin</h4><p data-i18n="k.0.1">Written in C++ with CommonLibSF. It replaces no interface file, so it works with HUD mods such as StarUI HUD.</p></div>
+    <div class="card"><h4 data-i18n="k.1.0">Reads, never writes</h4><p data-i18n="k.1.1">It reads the active effects, weight, suit and inventory of the player. It saves nothing in your game.</p></div>
+    <div class="card"><h4 data-i18n="k.2.0">Draws in the game’s HUD</h4><p data-i18n="k.2.1">It adds its bars to the HUD on foot and to the ship’s, with the game’s own icons, and redraws only what changes.</p></div>
+    <div class="card"><h4 data-i18n="k.3.0">Requirements</h4><p data-i18n="k.3.1">Starfield 1.16.244 on Steam, SFSE and Address Library. On any other version it does nothing until it is updated.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span data-i18n="foot">Essentials HUD · A mod for Starfield by Albert Grau</span>
+  <span><a href="https://github.com/atgrau/SF-EssentialsHUD">GitHub</a></span>
+</footer>
+
+<script>
+const I18N = {
+ "en": {
+  "title": "Essentials HUD · Starfield mod",
+  "desc": "Food, drink and rest left, afflictions, aid effects, weight, suit protection, contraband and ship cargo, on your HUD.",
+  "show": "What it shows",
+  "set": "Settings",
+  "tech": "Technical",
+  "big": "Know when to eat, drink and sleep, what ails you and how much more you can carry, without opening a menu.",
+  "dl": "Download 1.0",
+  "gh": "Source on GitHub",
+  "foot1": "On foot",
+  "ship": "In your ship",
+  "prev": "Preview drawn by the mod itself. In the game, the text uses the game’s font.",
+  "t1": "Your condition, at a glance",
+  "ind": "Indicator",
+  "when": "What you see",
+  "r.0.0": "Food, drink and rest",
+  "r.0.1": "Exact time left and a bar: green, orange below 50%, red below 20%",
+  "r.1.0": "Afflictions",
+  "r.1.1": "One icon for each, with the color of its type",
+  "r.2.0": "Aid effects",
+  "r.2.1": "The medicines and chems that are working, with their time left",
+  "r.3.0": "Weight",
+  "r.3.1": "What you carry and your maximum. Orange near the limit, red above it",
+  "r.4.0": "Ship cargo",
+  "r.4.1": "In your ship, the cargo and its capacity instead of your weight",
+  "r.5.0": "Suit protection",
+  "r.5.1": "Only when the environment is wearing it down",
+  "r.6.0": "Contraband",
+  "r.6.1": "Only when you carry any, or your ship does while you fly it",
+  "note1": "Food and drink need the Sustenance option turned on in Gameplay Options. It only displays: no item, status or game rule is changed.",
+  "t2": "Make it yours, with the game open",
+  "s.0.0": "Every part, on or off",
+  "s.0.1": "Each indicator has its own switch in <code>EssentialsHUD.ini</code>.",
+  "s.1.0": "Position and size",
+  "s.1.1": "One position on foot and another in the ship. Scale, lengths, icons and text can be changed.",
+  "s.2.0": "Colors and limits",
+  "s.2.1": "Choose the colors and when they change, or show something only when it matters.",
+  "note2": "Changes are applied about two seconds after saving the file.",
+  "t3": "How it is built",
+  "k.0.0": "An SFSE plugin",
+  "k.0.1": "Written in C++ with CommonLibSF. It replaces no interface file, so it works with HUD mods such as StarUI HUD.",
+  "k.1.0": "Reads, never writes",
+  "k.1.1": "It reads the active effects, weight, suit and inventory of the player. It saves nothing in your game.",
+  "k.2.0": "Draws in the game’s HUD",
+  "k.2.1": "It adds its bars to the HUD on foot and to the ship’s, with the game’s own icons, and redraws only what changes.",
+  "k.3.0": "Requirements",
+  "k.3.1": "Starfield 1.16.244 on Steam, SFSE and Address Library. On any other version it does nothing until it is updated.",
+  "foot": "Essentials HUD · A mod for Starfield by Albert Grau"
+ },
+ "es": {
+  "title": "Essentials HUD · Mod de Starfield",
+  "desc": "Lo que te queda de comida, bebida y descanso, dolencias, medicinas, peso, protección del traje, contrabando y carga de la nave, en tu HUD.",
+  "show": "Qué muestra",
+  "set": "Ajustes",
+  "tech": "Técnico",
+  "big": "Sabe cuándo comer, beber y dormir, qué dolencias tienes y cuánto más puedes llevar, sin abrir ningún menú.",
+  "dl": "Descargar 1.0",
+  "gh": "Código en GitHub",
+  "foot1": "A pie",
+  "ship": "En tu nave",
+  "prev": "Vista previa dibujada por el propio mod. En el juego, el texto usa la fuente del juego.",
+  "t1": "Tu estado, de un vistazo",
+  "ind": "Indicador",
+  "when": "Qué ves",
+  "r.0.0": "Comida, bebida y descanso",
+  "r.0.1": "Tiempo exacto restante y una barra: verde, naranja por debajo del 50 % y roja por debajo del 20 %",
+  "r.1.0": "Dolencias",
+  "r.1.1": "Un icono por cada una, con el color de su tipo",
+  "r.2.0": "Medicinas y drogas",
+  "r.2.1": "Las que están haciendo efecto, con el tiempo que les queda",
+  "r.3.0": "Peso",
+  "r.3.1": "Lo que llevas y tu máximo. Naranja cerca del límite y rojo al pasarlo",
+  "r.4.0": "Carga de la nave",
+  "r.4.1": "En tu nave, la carga y su capacidad en lugar de tu peso",
+  "r.5.0": "Protección del traje",
+  "r.5.1": "Solo cuando el entorno la está desgastando",
+  "r.6.0": "Contrabando",
+  "r.6.1": "Solo cuando llevas algo ilegal, o lo lleva tu nave mientras la pilotas",
+  "note1": "La comida y la bebida necesitan la opción de sustento activada en las opciones de juego. Solo muestra información: no cambia ningún objeto, estado ni regla del juego.",
+  "t2": "A tu gusto y con el juego abierto",
+  "s.0.0": "Cada parte, a elegir",
+  "s.0.1": "Cada indicador se enciende o apaga en <code>EssentialsHUD.ini</code>.",
+  "s.1.0": "Posición y tamaño",
+  "s.1.1": "Una posición a pie y otra en la nave. Se pueden cambiar la escala, los largos, los iconos y el texto.",
+  "s.2.0": "Colores y límites",
+  "s.2.1": "Elige los colores y cuándo cambian, o muestra algo solo cuando importa.",
+  "note2": "Los cambios se aplican unos dos segundos después de guardar el archivo.",
+  "t3": "Cómo está hecho",
+  "k.0.0": "Un plugin de SFSE",
+  "k.0.1": "Escrito en C++ con CommonLibSF. No sustituye ningún archivo de la interfaz, así que funciona con mods de HUD como StarUI HUD.",
+  "k.1.0": "Lee, nunca escribe",
+  "k.1.1": "Lee los efectos activos, el peso, el traje y el inventario del jugador. No guarda nada en tu partida.",
+  "k.2.0": "Dibuja en el HUD del juego",
+  "k.2.1": "Añade sus barras al HUD a pie y al de la nave, con los iconos del propio juego, y solo redibuja lo que cambia.",
+  "k.3.0": "Requisitos",
+  "k.3.1": "Starfield 1.16.244 en Steam, SFSE y Address Library. En otra versión no hace nada hasta que se actualice.",
+  "foot": "Essentials HUD · Un mod para Starfield de Albert Grau"
+ },
+ "fr": {
+  "title": "Essentials HUD · Mod pour Starfield",
+  "desc": "Nourriture, boisson et repos restants, affections, soins actifs, poids, protection de la combinaison, contrebande et soute, sur votre HUD.",
+  "show": "Ce qu’il affiche",
+  "set": "Réglages",
+  "tech": "Technique",
+  "big": "Sachez quand manger, boire et dormir, de quoi vous souffrez et ce que vous pouvez encore porter, sans ouvrir de menu.",
+  "dl": "Télécharger 1.0",
+  "gh": "Code sur GitHub",
+  "foot1": "À pied",
+  "ship": "Dans votre vaisseau",
+  "prev": "Aperçu dessiné par le mod lui-même. En jeu, le texte utilise la police du jeu.",
+  "t1": "Votre état, d’un coup d’œil",
+  "ind": "Indicateur",
+  "when": "Ce que vous voyez",
+  "r.0.0": "Nourriture, boisson et repos",
+  "r.0.1": "Temps restant exact et une barre : verte, orange sous 50 %, rouge sous 20 %",
+  "r.1.0": "Affections",
+  "r.1.1": "Une icône pour chacune, de la couleur de son type",
+  "r.2.0": "Soins et drogues",
+  "r.2.1": "Ceux qui font effet, avec leur temps restant",
+  "r.3.0": "Poids",
+  "r.3.1": "Ce que vous portez et votre maximum. Orange près de la limite, rouge au-delà",
+  "r.4.0": "Soute du vaisseau",
+  "r.4.1": "Dans votre vaisseau, la cargaison et sa capacité à la place de votre poids",
+  "r.5.0": "Protection de la combinaison",
+  "r.5.1": "Seulement quand l’environnement l’use",
+  "r.6.0": "Contrebande",
+  "r.6.1": "Seulement si vous en portez, ou si votre vaisseau en transporte pendant que vous le pilotez",
+  "note1": "La nourriture et la boisson demandent l’option de subsistance activée dans les options de jeu. Le mod ne fait qu’afficher : aucun objet, état ni règle du jeu n’est modifié.",
+  "t2": "À votre goût, jeu ouvert",
+  "s.0.0": "Chaque élément au choix",
+  "s.0.1": "Chaque indicateur s’active ou se désactive dans <code>EssentialsHUD.ini</code>.",
+  "s.1.0": "Position et taille",
+  "s.1.1": "Une position à pied et une autre dans le vaisseau. Échelle, longueurs, icônes et texte sont réglables.",
+  "s.2.0": "Couleurs et seuils",
+  "s.2.1": "Choisissez les couleurs et quand elles changent, ou n’affichez un élément que lorsqu’il compte.",
+  "note2": "Les changements s’appliquent environ deux secondes après l’enregistrement du fichier.",
+  "t3": "Comment c’est fait",
+  "k.0.0": "Un plugin SFSE",
+  "k.0.1": "Écrit en C++ avec CommonLibSF. Il ne remplace aucun fichier d’interface et fonctionne donc avec des mods de HUD comme StarUI HUD.",
+  "k.1.0": "Il lit, sans jamais écrire",
+  "k.1.1": "Il lit les effets actifs, le poids, la combinaison et l’inventaire du joueur. Il n’enregistre rien dans votre partie.",
+  "k.2.0": "Dessiné dans le HUD du jeu",
+  "k.2.1": "Il ajoute ses barres au HUD à pied et à celui du vaisseau, avec les icônes du jeu, et ne redessine que ce qui change.",
+  "k.3.0": "Prérequis",
+  "k.3.1": "Starfield 1.16.244 sur Steam, SFSE et Address Library. Sur toute autre version, il ne fait rien jusqu’à sa mise à jour.",
+  "foot": "Essentials HUD · Un mod pour Starfield par Albert Grau"
+ },
+ "de": {
+  "title": "Essentials HUD · Starfield-Mod",
+  "desc": "Restzeit von Essen, Trinken und Erholung, Beschwerden, aktive Medizin, Gewicht, Anzugschutz, Schmuggelware und Schiffsfracht in deinem HUD.",
+  "show": "Was es zeigt",
+  "set": "Einstellungen",
+  "tech": "Technik",
+  "big": "Wisse, wann du essen, trinken und schlafen solltest, was dir fehlt und wie viel du noch tragen kannst, ohne ein Menü zu öffnen.",
+  "dl": "1.0 herunterladen",
+  "gh": "Quellcode auf GitHub",
+  "foot1": "Zu Fuß",
+  "ship": "In deinem Schiff",
+  "prev": "Vorschau, von der Mod selbst gezeichnet. Im Spiel nutzt der Text die Schrift des Spiels.",
+  "t1": "Dein Zustand auf einen Blick",
+  "ind": "Anzeige",
+  "when": "Was du siehst",
+  "r.0.0": "Essen, Trinken und Erholung",
+  "r.0.1": "Genaue Restzeit und ein Balken: grün, unter 50 % orange, unter 20 % rot",
+  "r.1.0": "Beschwerden",
+  "r.1.1": "Ein Symbol für jede, in der Farbe ihrer Art",
+  "r.2.0": "Medizin und Drogen",
+  "r.2.1": "Was gerade wirkt, mit Restzeit",
+  "r.3.0": "Gewicht",
+  "r.3.1": "Was du trägst und dein Maximum. Orange nahe der Grenze, rot darüber",
+  "r.4.0": "Schiffsfracht",
+  "r.4.1": "In deinem Schiff die Fracht und ihre Kapazität statt deines Gewichts",
+  "r.5.0": "Anzugschutz",
+  "r.5.1": "Nur wenn die Umgebung ihn verbraucht",
+  "r.6.0": "Schmuggelware",
+  "r.6.1": "Nur wenn du welche trägst oder dein Schiff welche geladen hat, während du es fliegst",
+  "note1": "Für Essen und Trinken muss die Option „Stärkung“ in den Gameplay-Optionen eingeschaltet sein. Die Mod zeigt nur an: Kein Gegenstand, Status oder Spielregel wird geändert.",
+  "t2": "Nach deinem Geschmack, bei laufendem Spiel",
+  "s.0.0": "Jeder Teil an oder aus",
+  "s.0.1": "Jede Anzeige hat ihren eigenen Schalter in <code>EssentialsHUD.ini</code>.",
+  "s.1.0": "Position und Größe",
+  "s.1.1": "Eine Position zu Fuß und eine im Schiff. Skalierung, Längen, Symbole und Text sind einstellbar.",
+  "s.2.0": "Farben und Grenzen",
+  "s.2.1": "Wähle die Farben und wann sie wechseln, oder zeige etwas nur an, wenn es wichtig ist.",
+  "note2": "Änderungen gelten etwa zwei Sekunden nach dem Speichern der Datei.",
+  "t3": "So ist es gebaut",
+  "k.0.0": "Ein SFSE-Plugin",
+  "k.0.1": "In C++ mit CommonLibSF geschrieben. Es ersetzt keine Interface-Datei und funktioniert daher mit HUD-Mods wie StarUI HUD.",
+  "k.1.0": "Liest, schreibt nie",
+  "k.1.1": "Es liest aktive Effekte, Gewicht, Anzug und Inventar des Spielers. In deinem Spielstand speichert es nichts.",
+  "k.2.0": "Im HUD des Spiels gezeichnet",
+  "k.2.1": "Es fügt seine Balken dem HUD zu Fuß und dem des Schiffs hinzu, mit den Symbolen des Spiels, und zeichnet nur neu, was sich ändert.",
+  "k.3.0": "Voraussetzungen",
+  "k.3.1": "Starfield 1.16.244 auf Steam, SFSE und Address Library. In jeder anderen Version tut es nichts, bis es aktualisiert wird.",
+  "foot": "Essentials HUD · Eine Mod für Starfield von Albert Grau"
+ },
+ "it": {
+  "title": "Essentials HUD · Mod per Starfield",
+  "desc": "Cibo, bevande e riposo rimasti, disturbi, medicine attive, peso, protezione della tuta, contrabbando e carico della nave, nel tuo HUD.",
+  "show": "Cosa mostra",
+  "set": "Impostazioni",
+  "tech": "Tecnica",
+  "big": "Sai quando mangiare, bere e dormire, di quali disturbi soffri e quanto puoi ancora portare, senza aprire alcun menu.",
+  "dl": "Scarica 1.0",
+  "gh": "Codice su GitHub",
+  "foot1": "A piedi",
+  "ship": "Nella tua nave",
+  "prev": "Anteprima disegnata dalla mod stessa. Nel gioco, il testo usa il font del gioco.",
+  "t1": "Le tue condizioni, a colpo d’occhio",
+  "ind": "Indicatore",
+  "when": "Cosa vedi",
+  "r.0.0": "Cibo, bevande e riposo",
+  "r.0.1": "Tempo rimasto esatto e una barra: verde, arancione sotto il 50%, rossa sotto il 20%",
+  "r.1.0": "Disturbi",
+  "r.1.1": "Un’icona per ciascuno, del colore del suo tipo",
+  "r.2.0": "Medicine e droghe",
+  "r.2.1": "Quelle che fanno effetto, con il tempo rimasto",
+  "r.3.0": "Peso",
+  "r.3.1": "Quanto porti e il tuo massimo. Arancione vicino al limite, rosso oltre",
+  "r.4.0": "Carico della nave",
+  "r.4.1": "Nella tua nave, il carico e la sua capacità al posto del tuo peso",
+  "r.5.0": "Protezione della tuta",
+  "r.5.1": "Solo quando l’ambiente la consuma",
+  "r.6.0": "Contrabbando",
+  "r.6.1": "Solo se ne porti, o se ne trasporta la tua nave mentre la piloti",
+  "note1": "Cibo e bevande richiedono l’opzione di sostentamento attiva nelle opzioni di gioco. La mod mostra soltanto: nessun oggetto, stato o regola del gioco viene modificato.",
+  "t2": "Come preferisci, a gioco aperto",
+  "s.0.0": "Ogni parte a scelta",
+  "s.0.1": "Ogni indicatore si attiva o disattiva in <code>EssentialsHUD.ini</code>.",
+  "s.1.0": "Posizione e dimensioni",
+  "s.1.1": "Una posizione a piedi e un’altra nella nave. Scala, lunghezze, icone e testo sono regolabili.",
+  "s.2.0": "Colori e limiti",
+  "s.2.1": "Scegli i colori e quando cambiano, o mostra qualcosa solo quando conta.",
+  "note2": "Le modifiche si applicano circa due secondi dopo aver salvato il file.",
+  "t3": "Come è fatto",
+  "k.0.0": "Un plugin SFSE",
+  "k.0.1": "Scritto in C++ con CommonLibSF. Non sostituisce alcun file dell’interfaccia, quindi funziona con mod per l’HUD come StarUI HUD.",
+  "k.1.0": "Legge, non scrive mai",
+  "k.1.1": "Legge effetti attivi, peso, tuta e inventario del giocatore. Non salva nulla nella tua partita.",
+  "k.2.0": "Disegnato nell’HUD del gioco",
+  "k.2.1": "Aggiunge le sue barre all’HUD a piedi e a quello della nave, con le icone del gioco, e ridisegna solo ciò che cambia.",
+  "k.3.0": "Requisiti",
+  "k.3.1": "Starfield 1.16.244 su Steam, SFSE e Address Library. Su qualsiasi altra versione non fa nulla finché non viene aggiornato.",
+  "foot": "Essentials HUD · Una mod per Starfield di Albert Grau"
+ }
+};
+function setLang(lang) {
+  const t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelector('meta[name="description"]').content = t.desc;
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.innerHTML = t[e.dataset.i18n]; });
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+}
+let saved = new URLSearchParams(location.search).get('lang');
+try { saved = saved || localStorage.getItem('lang'); } catch (e) {}
+const wanted = [saved, ...(navigator.languages || [])].filter(Boolean).map(l => l.slice(0, 2).toLowerCase());
+setLang(wanted.find(l => I18N[l]) || 'en');
+document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
+  setLang(b.dataset.lang);
+  try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {}
+}));
+</script>
+</body>
+</html>
