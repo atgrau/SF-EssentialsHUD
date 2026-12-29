@@ -46,11 +46,12 @@ Textos para copiar en inglés. Pasos en orden.
 
 En la carpeta `images`, por orden:
 
-- [ ] `1_main.png`: principal, 16:9. A pie, en Mercurio.
+- [ ] `0_header.png`: cabecera (Header), 2600x744, la medida que recorta Nexus.
+- [ ] `0_thumbnail.gif`: miniatura (Thumbnail), 16:9, animada.
+- [ ] `1_main.png`: a pie, en Mercurio (16:9).
 - [ ] `2_designs.png`: los tres diseños.
 - [ ] `3_ship.png`: en la nave, con la carga.
 - [ ] `4_jemison.png`: con medicinas, bajo la lluvia.
-- [ ] `5_live.gif`: la animación. Ya sale en la descripción; súbela también si Nexus la acepta.
 
 Si el mod, las imágenes o los textos se hicieron con ayuda de IA, márcalo en la casilla de contenido generado por IA.
 
