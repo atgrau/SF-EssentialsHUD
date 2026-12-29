@@ -1,6 +1,6 @@
 # Essentials HUD
 
-A small on-screen display for Starfield: food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
+A small on-screen display for Starfield: local and universal time, food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
 **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
@@ -16,6 +16,7 @@ A small on-screen display for Starfield: food, drink and rest left, afflictions,
 
 | Indicator | Shown |
 |---|---|
+| Clock | Local time of the planet and universal time (UT) |
 | Afflictions | One icon for each, with the color of its type: red, orange, yellow, blue or purple |
 | Aid effects | Medicines and chems that are working, with their time left |
 | Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
@@ -62,6 +63,8 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `fShowWeightAbove` | 0 | Show the weight only from this % of the maximum; 0 = always |
 | `fWeightOrangeAbove`, `fWeightRedAbove` | 85, 100 | When the weight changes color, in % of the maximum |
 | `bShowSuit` | 1 | Spacesuit protection |
+| `bShowLocalTime`, `bShowUniversalTime` | 1, 1 | Local time and UT |
+| `b24HourClock` | 1 | 1 = 14:30, 0 = 2:30 PM |
 | `bShowAid`, `fMaxAid` | 1, 4 | Aid effects, and the most lines at once (1 to 8) |
 | `bShowTime`, `fTextSize` | 1, 16 | Times and numbers |
 | `bShowIcons`, `fIconSize` | 1, 24 | Icons |
@@ -83,7 +86,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 
 ## Technical overview
 
-- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, afflictions and aid items), weight, spacesuit protection and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
+- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, afflictions and aid items), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
 - `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
 - The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.

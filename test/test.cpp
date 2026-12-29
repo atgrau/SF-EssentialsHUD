@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Checks what can be checked without the game, and draws the bars to an SVG
+#include "../src/afflictions.h"
 #include "../src/layout.h"
 
 #include <fstream>
@@ -35,7 +36,7 @@ int main(int argc, char** argv)
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == d.backgroundOpacity &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
 			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit &&
-			  shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
+			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
 			  shipped.orangeBelow == d.orangeBelow && shipped.redBelow == d.redBelow && shipped.green == d.green && shipped.orange == d.orange && shipped.red == d.red,
 		"shipped .ini equals the defaults");
 	{
@@ -123,12 +124,42 @@ int main(int argc, char** argv)
 		Check(MakeLayout(s, state).Empty(), "bShowAid = 0 hides them");
 	}
 
+	Check(FormatHour(0, true) == "00:00" && FormatHour(14.51f, true) == "14:30" && FormatHour(23.999f, true) == "23:59" && FormatHour(24, true) == "00:00", "hours, 24");
+	Check(FormatHour(0, false) == "12:00 AM" && FormatHour(12.5f, false) == "12:30 PM" && FormatHour(14.51f, false) == "2:30 PM", "hours, 12");
+	{
+		auto  s = d;
+		State state;
+		state.localHour = 14.51f;
+		state.universalHour = 9.26f;
+		const auto both = MakeLayout(s, state);
+		Check(both.labels[kLocalText].text == "14:30" && both.labels[kUniversalText].text == "09:15 UT" && both.icons.size() == 1, "clock");
+		s.showLocalTime = false;
+		const auto universal = MakeLayout(s, state);
+		Check(universal.labels[kLocalText].text.empty() && universal.labels[kUniversalText].x == both.labels[kLocalText].x, "only UT: in the first place");
+		s.showUniversalTime = false;
+		Check(MakeLayout(s, state).Empty(), "both times off");
+	}
+
+	{
+		// Not constants, so that it runs like in the game
+		int found[std::size(kAfflictionIcons)]{};
+		int others = 0;
+		for (volatile std::uint32_t id = 0x303900; id < 0x303A00; id = id + 1) {
+			const auto type = AfflictionTypeOf(id);
+			type >= 0 ? found[type]++ : others++;
+		}
+		Check(found[0] == 3 && found[1] == 2 && found[2] == 8 && found[3] == 5 && found[4] == 5 && others == 256 - 23, "every affliction has its icon");
+		Check(AfflictionTypeOf(0x30398E) == 1 && AfflictionTypeOf(0x303997) == 3 && AfflictionTypeOf(0) == -1, "afflictions by type");
+	}
+
 	std::ofstream svg(out / "bars.svg");
 	svg << "<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='300' viewBox='0 0 900 270'><rect width='900' height='270' fill='#56708a'/>";
 	const Timer cases[][kKinds]{ { { 3500, 3600, 2 }, { 1500, 1800, 1 }, { 1300, 1440 } }, { { 1500, 3600, 2 }, { 100, 900, 0 }, { 600, 1440 } }, { { 850, 900, 0 }, { 7100, 7200, 2 }, {} } };
 	double      x = 15;
 	for (const auto& timers : cases) {
 		State state;
+		state.localHour = 14.51f;
+		state.universalHour = 9.26f;
 		std::ranges::copy(timers, state.timers);
 		if (x < 100) {
 			state.afflictions = { 0, 1, 2, 3, 4 };

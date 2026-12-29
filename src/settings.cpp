@@ -97,6 +97,9 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 	Read(values, "fWeightOrangeAbove", s.weightOrangeAbove, 0, 1000);
 	Read(values, "fWeightRedAbove", s.weightRedAbove, 0, 1000);
 	Read(values, "bShowSuit", s.showSuit);
+	Read(values, "bShowLocalTime", s.showLocalTime);
+	Read(values, "bShowUniversalTime", s.showUniversalTime);
+	Read(values, "b24HourClock", s.clock24);
 	Read(values, "bShowAid", s.showAid);
 	Read(values, "fMaxAid", s.maxAid, 1, 8);
 	Read(values, "fTextSize", s.textSize, 6, 100);

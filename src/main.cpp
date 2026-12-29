@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Essentials HUD: food, drink and rest left, afflictions, aid effects, weight, spacesuit
+// Essentials HUD: time, food, drink and rest left, afflictions, aid effects, weight, spacesuit
 // protection and contraband, on screen, on foot and in the ship.
 //
 // Two parts that only share a small snapshot:
 //   Collect()  runs in the game's main thread and reads the player
 //   Draw()     runs inside the HUD movie's own update and draws on top of it
+#include "afflictions.h"
 #include "layout.h"
 #include "settings.h"
 
@@ -17,6 +18,7 @@
 #include <RE/B/BGSInventoryItem.h>
 #include <RE/B/BGSInventoryList.h>
 #include <RE/B/BSLock.h>
+#include <RE/C/Calendar.h>
 #include <RE/M/MagicItem.h>
 #include <RE/P/PlayerCamera.h>
 #include <RE/P/PlayerCharacter.h>
@@ -60,17 +62,6 @@ namespace
 		{ 0x2EE992, 0x2EE995, 0x2EE994 },
 		{ 0x05C527, 0, 0 },  // WellRestedEffect
 	};
-
-	// Starfield.esm: the keywords ENV_Icon_PE_AFFL_* that tell the game which icon an
-	// affliction has, in the order of kAfflictionIcons
-	constexpr std::initializer_list<std::uint32_t> kAfflictionKeywords[] = {
-		{ 0x303981, 0x30398A, 0x303992 },                                                    // puncture wounds, contusions, lacerations
-		{ 0x303988, 0x30398E },                                                              // burns, frostbite
-		{ 0x303987, 0x303989, 0x30398F, 0x303990, 0x303991, 0x303993, 0x303994, 0x303995 },  // brain injury, concussion, heatstroke, hernia, hypothermia, lung damage, poisoning, radiation
-		{ 0x30398B, 0x30398C, 0x30398D, 0x303996, 0x303997 },                                // dislocated limb, fractured limb and skull, sprain, torn muscle
-		{ 0x303982, 0x303983, 0x303984, 0x303985, 0x303986 },                                // infections
-	};
-	static_assert(std::size(kAfflictionKeywords) == std::size(kAfflictionIcons));
 
 	constexpr std::uint32_t kAidKeywords[] = { 0x0F4AE7, 0x2C1C7A };  // ObjectTypeChem, ObjectTypeAid
 	constexpr std::uint32_t kContrabandKeyword = 0x2CD252;
@@ -127,10 +118,8 @@ namespace
 	int AfflictionType(const RE::MagicItem* a_spell)
 	{
 		for (const auto* keyword : a_spell->keywords) {
-			const auto id = keyword ? keyword->GetFormID() : 0;
-			for (int type = 0; type < static_cast<int>(std::size(kAfflictionKeywords)); type++)
-				if (std::ranges::find(kAfflictionKeywords[type], id) != kAfflictionKeywords[type].end())
-					return type;
+			if (const auto type = keyword ? AfflictionTypeOf(keyword->GetFormID()) : -1; type >= 0)
+				return type;
 		}
 		return -1;
 	}
@@ -226,6 +215,16 @@ namespace
 		return full > 0 ? current / full : 1;
 	}
 
+	// The same two times as the menu to sleep and wait
+	void ReadClock(State& a_state)
+	{
+		static const REL::Relocation<float (*)()> localTime{ REL::ID(117451) };
+		if (const auto* calendar = RE::Calendar::GetSingleton()) {
+			a_state.universalHour = calendar->GetHour();
+			a_state.localHour = localTime();
+		}
+	}
+
 	bool HasContraband(const RE::TESObjectREFR* a_owner)
 	{
 		bool found = false;
@@ -290,7 +289,7 @@ namespace
 		const auto text = std::format("{}: afflictions {}, aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
 			a_state.afflictions.size(), a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
 		if (std::exchange(last, text) != text)
-			REX::INFO("{}; weight {:.1f}", text, a_state.load.current);
+			REX::INFO("{}; weight {:.1f}, local time {:.2f}, UT {:.2f}", text, a_state.load.current, a_state.localHour, a_state.universalHour);
 	}
 
 	// The .ini is read again when it changes, so it can be adjusted with the game open
@@ -361,6 +360,8 @@ namespace
 					state.load = ReadLoad(player, ship);
 				if (settings.showSuit)
 					state.suit = ReadSuit(player);
+				if (settings.showLocalTime || settings.showUniversalTime)
+					ReadClock(state);
 				if (settings.showContraband)
 					state.contraband = ReadContraband(player, ship);
 				LogState(state, inShip);

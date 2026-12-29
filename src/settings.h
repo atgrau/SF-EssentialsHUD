@@ -30,6 +30,10 @@ struct Settings
 	double weightRedAbove = 100;
 	bool showSuit = true;
 
+	bool showLocalTime = true;
+	bool showUniversalTime = true;
+	bool clock24 = true;
+
 	bool showAid = true;
 	double maxAid = 4;
 

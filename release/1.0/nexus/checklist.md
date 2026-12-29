@@ -9,6 +9,7 @@ Textos para copiar en inglés. Pasos en orden.
 - [ ] Peso: igual que en el inventario; naranja cerca del límite y rojo al pasarse.
 - [ ] Nave: carga y capacidad iguales que en la bodega.
 - [ ] Protección del traje: aparece en un ambiente hostil, baja y desaparece al recuperarse.
+- [ ] Reloj: hora local y UT iguales que en el menú de dormir.
 - [ ] Dolencias: un icono por cada una, con el color del menú de estado.
 - [ ] Medicinas y drogas: nombre y tiempo correctos.
 - [ ] Contrabando: el icono sale al llevarlo encima o en la bodega, y se va al soltarlo.
@@ -19,8 +20,6 @@ Textos para copiar en inglés. Pasos en orden.
 
 ## 1. GitHub (antes que Nexus: la GPL obliga a publicar el código)
 
-- Hacer **público** el repositorio: Settings > General > Danger Zone > Change repository visibility.
-- Activar la web: Settings > Pages > Deploy from a branch > `main`, carpeta `/docs`. Queda en https://atgrau.github.io/SF-EssentialsHUD/
 - **About:** `Starfield HUD for food, drink, rest, afflictions, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
 - **Release:** al subir la etiqueta `v1.0` se crea sola, con el zip y `release/1.0/notes.md`.
 
@@ -29,7 +28,7 @@ Textos para copiar en inglés. Pasos en orden.
 - Nexus Mods > Starfield > Upload a mod.
 - **Name:** `Essentials HUD` · **Version:** `1.0` · **Category:** User Interface
 - **Brief overview** (máx. 350 caracteres):
-  > Food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
+  > Local time and UT, food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
 - **Detailed description:** pega `description.bbcode` entero.
 
 ## 3. Files

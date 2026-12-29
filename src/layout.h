@@ -49,6 +49,8 @@ struct State
 	Load             load;
 	float            suit = 1;  // protection left, 0 to 1
 	bool             contraband = false;
+	float            localHour = -1;      // 0 to 24; below 0 = not known
+	float            universalHour = -1;
 };
 
 struct Rect
@@ -80,11 +82,13 @@ struct Label
 	bool operator==(const Label&) const = default;
 };
 
-// The texts: one per kind, weight, suit and the aid lines
+// The texts: one per kind, weight, suit, the two times and the aid lines
 inline constexpr int kMaxAids = 8;
 inline constexpr int kLoadText = kKinds;
 inline constexpr int kSuitText = kKinds + 1;
-inline constexpr int kFirstAidText = kKinds + 2;
+inline constexpr int kLocalText = kKinds + 2;
+inline constexpr int kUniversalText = kKinds + 3;
+inline constexpr int kFirstAidText = kKinds + 4;
 inline constexpr int kTexts = kFirstAidText + kMaxAids;
 
 struct Layout
@@ -106,10 +110,24 @@ inline std::string FormatTime(float a_seconds)
 	return text;
 }
 
+// Cut to the minute, as the game shows it
+inline std::string FormatHour(float a_hour, bool a_24)
+{
+	const auto minutes = static_cast<int>(std::floor(a_hour * 60)) % (24 * 60);
+	const auto hour = minutes / 60;
+	char       text[32];
+	if (a_24)
+		std::snprintf(text, sizeof(text), "%02d:%02d", hour, minutes % 60);
+	else
+		std::snprintf(text, sizeof(text), "%d:%02d %s", (hour + 11) % 12 + 1, minutes % 60, hour < 12 ? "AM" : "PM");
+	return text;
+}
+
 // The left end of the rest row is 0,0. Every part keeps its place even when the others
 // are not shown:
 //
 //   (aid) 4:32  Name
+//   (clock) 14:30        09:15 UT
 //   (weight) 180 / 230   (suit) 85%
 //   ==============       ==============
 //   (rest) 20:00
@@ -192,17 +210,37 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		part(kSuitText, kSuitIcon, std::to_string(static_cast<int>(percent)) + "%", right, upperRow, upperBar, half, s.barHeight, percent / 100, color, color == s.green ? 0xFFFFFF : color);
 	}
 
+	// The rows above the bars, from here upwards. They have small icons
+	const auto step = textHeight + 4;
+	const auto smallText = s.showIcons ? s.textSize + 6 : 0.0;
+	auto       y = s.showWeight || s.showSuit ? upperRow - kGap : -kGap;
+	const auto smallIcon = [&](const Icon& a_icon) {
+		const auto scale = s.textSize / (a_icon.bottom - a_icon.top);
+		if (s.showIcons)
+			out.icons.push_back({ &a_icon, -scale * a_icon.left, y + (textHeight - s.textSize) / 2 - scale * a_icon.top, scale, 0xFFFFFF, 1.0 });
+	};
+
+	if (s.showLocalTime || s.showUniversalTime) {
+		y -= step;
+		const auto local = s.showLocalTime && a_state.localHour >= 0;
+		const auto universal = s.showUniversalTime && a_state.universalHour >= 0;
+		if (local)
+			out.labels[kLocalText] = { FormatHour(a_state.localHour, s.clock24), smallText, y, s.width };
+		if (universal)
+			out.labels[kUniversalText] = { FormatHour(a_state.universalHour, s.clock24) + " UT", local ? right : smallText, y, s.width };
+		if (local || universal) {
+			smallIcon(kClockIcon);
+			use(y, textHeight);
+		}
+	}
+
 	if (s.showAid) {
 		const auto count = std::min({ static_cast<int>(a_state.aids.size()), static_cast<int>(s.maxAid), kMaxAids });
-		const auto step = textHeight + 4;
-		auto       y = s.showWeight || s.showSuit ? upperRow - kGap : -kGap;
 		for (int i = 0; i < count; i++) {
 			y -= step;
 			use(y, textHeight);
-			const auto scale = s.textSize / (kAidIcon.bottom - kAidIcon.top);
-			if (s.showIcons)
-				out.icons.push_back({ &kAidIcon, -scale * kAidIcon.left, y + (textHeight - s.textSize) / 2 - scale * kAidIcon.top, scale, 0xFFFFFF, 1.0 });
-			out.labels[kFirstAidText + i] = { FormatTime(a_state.aids[i].left) + "  " + a_state.aids[i].name, s.showIcons ? s.textSize + 6 : 0.0, y, s.width * 1.5 };
+			smallIcon(kAidIcon);
+			out.labels[kFirstAidText + i] = { FormatTime(a_state.aids[i].left) + "  " + a_state.aids[i].name, smallText, y, s.width * 1.5 };
 		}
 	}
 
@@ -210,8 +248,8 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		for (std::size_t i = 0; i < a_state.afflictions.size(); i++) {
 			const auto& [icon, color] = kAfflictionIcons[a_state.afflictions[i]];
 			const auto  scale = s.afflictionSize / (icon.bottom - icon.top);
-			const auto  step = scale * (icon.right - icon.left) + 4;
-			out.icons.push_back({ &icon, i * step - scale * icon.left, afflictionRow - scale * icon.top, scale, color, 1.0 });
+			const auto  width = scale * (icon.right - icon.left) + 4;
+			out.icons.push_back({ &icon, i * width - scale * icon.left, afflictionRow - scale * icon.top, scale, color, 1.0 });
 			use(afflictionRow, s.afflictionSize);
 		}
 	}
