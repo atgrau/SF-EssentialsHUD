@@ -2,7 +2,7 @@
 
 A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
-**[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
+**[Nexus Mods](https://www.nexusmods.com/starfield/mods/19347)** · **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
 ![Essentials HUD on foot, on Mercury](docs/img/mercury.jpg)
 
