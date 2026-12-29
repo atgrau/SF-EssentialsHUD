@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Vitals HUD: food, drink and rest left, afflictions, aid effects, weight, spacesuit
+// Essentials HUD: food, drink and rest left, afflictions, aid effects, weight, spacesuit
 // protection and contraband, on screen, on foot and in the ship.
 //
 // Two parts that only share a small snapshot:
@@ -35,7 +35,7 @@
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
 	v.PluginVersion({ 1, 0, 0, 0 });
-	v.PluginName("VitalsHUD");
+	v.PluginName("EssentialsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
 	v.IsLayoutDependent(true);
@@ -50,7 +50,7 @@ namespace
 	using MovieRoot = RE::Scaleform::GFx::ASMovieRootBase;
 
 	constexpr auto kInterval = std::chrono::milliseconds(200);
-	constexpr auto kName = "VitalsHUD";
+	constexpr auto kName = "EssentialsHUD";
 
 	constexpr const char* kKindNames[kKinds] = { "Food", "Drink", "Rest" };
 
@@ -296,7 +296,7 @@ namespace
 	// The .ini is read again when it changes, so it can be adjusted with the game open
 	bool ReloadSettings(Settings& a_settings)
 	{
-		static const auto                      path = PluginFolder() / "VitalsHUD.ini";
+		static const auto                      path = PluginFolder() / "EssentialsHUD.ini";
 		static std::filesystem::file_time_type lastWrite{};
 		static Clock::time_point               nextCheck{};
 		static bool                            loaded = false;
@@ -314,7 +314,7 @@ namespace
 			return false;
 
 		if (error)
-			REX::WARN("VitalsHUD.ini not found: using the defaults");
+			REX::WARN("EssentialsHUD.ini not found: using the defaults");
 		loaded = true;
 		lastWrite = write;
 		a_settings = LoadSettings(path);

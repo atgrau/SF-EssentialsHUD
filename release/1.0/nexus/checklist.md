@@ -19,23 +19,23 @@ Textos para copiar en inglés. Pasos en orden.
 
 ## 1. GitHub (antes que Nexus: la GPL obliga a publicar el código)
 
-- Crear el repositorio **público** y vacío `SF-VitalsHUD`, sin README ni licencia.
-- Subirlo: `git remote add origin https://github.com/atgrau/SF-VitalsHUD.git` y `git push -u origin main`.
+- Crear el repositorio **público** y vacío `SF-EssentialsHUD`, sin README ni licencia.
+- Subirlo: `git remote add origin https://github.com/atgrau/SF-EssentialsHUD.git` y `git push -u origin main`.
 - **About:** `Starfield HUD for food, drink, rest, afflictions, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
-- **Release:** etiqueta `v1.0`, título `Vitals HUD 1.0`, con `release/1.0/SF_VitalsHUD_1.0.zip`.
+- **Release:** etiqueta `v1.0`, título `Essentials HUD 1.0`, con `release/1.0/SF_EssentialsHUD_1.0.zip`.
 
 ## 2. Crear la página
 
 - Nexus Mods > Starfield > Upload a mod.
-- **Name:** `Vitals HUD` · **Version:** `1.0` · **Category:** User Interface
+- **Name:** `Essentials HUD` · **Version:** `1.0` · **Category:** User Interface
 - **Brief overview** (máx. 350 caracteres):
   > Food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, next to your watch. In your ship, its cargo too. Every part is configurable with the game open. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
 - **Detailed description:** pega `description.bbcode` entero.
 
 ## 3. Files
 
-- **Archivo:** `release/1.0/SF_VitalsHUD_1.0.zip`
-- **Name:** `Vitals HUD` · **Version:** `1.0` · **Category:** Main Files
+- **Archivo:** `release/1.0/SF_EssentialsHUD_1.0.zip`
+- **Name:** `Essentials HUD` · **Version:** `1.0` · **Category:** Main Files
 - **Description:**
   > For Starfield 1.16.244 on Steam. Needs SFSE and Address Library for SFSE Plugins.
 
@@ -67,7 +67,7 @@ La GPL no permite las restricciones de los otros mods.
 | Modification permission | Permitido, con crédito |
 | Conversion permission | Permitido, con crédito |
 | Asset use permission | Permitido, con crédito |
-| Author notes | GPL-3.0-or-later with the CommonLibSF modding exceptions: modified versions must stay under the same license and publish their source. Source: https://github.com/atgrau/SF-VitalsHUD. The icons belong to Bethesda. |
+| Author notes | GPL-3.0-or-later with the CommonLibSF modding exceptions: modified versions must stay under the same license and publish their source. Source: https://github.com/atgrau/SF-EssentialsHUD. The icons belong to Bethesda. |
 
 ## 7. Changelog (versión 1.0)
 

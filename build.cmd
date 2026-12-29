@@ -1,5 +1,5 @@
 @echo off
-rem Builds build\VitalsHUD.dll (SFSE plugin) and runs the tests.
+rem Builds build\EssentialsHUD.dll (SFSE plugin) and runs the tests.
 rem The first time it downloads CommonLibSF and spdlog into ext\ and compiles them.
 setlocal
 set "PATH=%PATH%;%ProgramFiles(x86)%\Microsoft Visual Studio\Installer"
@@ -31,7 +31,7 @@ if not exist build\commonlibsf.lib (
 rc /nologo /fo build\version.res src\version.rc || exit /b 1
 cl %COMMON% /W4 /c /Fobuild\ src\settings.cpp || exit /b 1
 cl %CLIB% /W4 /c /Fobuild\ src\main.cpp || exit /b 1
-link /nologo /dll /out:build\VitalsHUD.dll /implib:build\VitalsHUD.lib build\main.obj build\settings.obj build\version.res build\commonlibsf.lib advapi32.lib bcrypt.lib d3d11.lib d3dcompiler.lib dbghelp.lib dxgi.lib ole32.lib shell32.lib user32.lib version.lib ws2_32.lib || exit /b 1
+link /nologo /dll /out:build\EssentialsHUD.dll /implib:build\EssentialsHUD.lib build\main.obj build\settings.obj build\version.res build\commonlibsf.lib advapi32.lib bcrypt.lib d3d11.lib d3dcompiler.lib dbghelp.lib dxgi.lib ole32.lib shell32.lib user32.lib version.lib ws2_32.lib || exit /b 1
 
 cl %COMMON% /W4 /Fobuild\ /Febuild\test.exe test\test.cpp build\settings.obj || exit /b 1
 build\test.exe build || exit /b 1

@@ -1,8 +1,8 @@
-# Vitals HUD
+# Essentials HUD
 
 A small on-screen display for Starfield: food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
-**[Download](https://github.com/atgrau/SF-VitalsHUD/releases/latest)**
+**[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)**
 
 ## What it shows
 
@@ -38,13 +38,13 @@ It only displays: it changes no food, status or game rule, and saves nothing in 
 
 ## Installation
 
-Install the [latest release](https://github.com/atgrau/SF-VitalsHUD/releases/latest) with a mod manager, or copy its `SFSE` folder into the game's `Data` folder. Start the game through SFSE.
+Install the [latest release](https://github.com/atgrau/SF-EssentialsHUD/releases/latest) with a mod manager, or copy its `SFSE` folder into the game's `Data` folder. Start the game through SFSE.
 
-To uninstall it, remove `VitalsHUD.dll` and `VitalsHUD.ini` from `Data\SFSE\Plugins`.
+To uninstall it, remove `EssentialsHUD.dll` and `EssentialsHUD.ini` from `Data\SFSE\Plugins`.
 
 ## Settings
 
-Edit `Data\SFSE\Plugins\VitalsHUD.ini`. Changes are applied about two seconds after saving it, with the game open.
+Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two seconds after saving it, with the game open.
 
 | Setting | Default | |
 |---|---|---|
@@ -86,7 +86,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
 - The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.
 
-If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\VitalsHUD.log`.
+If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\EssentialsHUD.log`.
 
 ## Building from source
 

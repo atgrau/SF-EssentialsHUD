@@ -28,7 +28,7 @@ int main(int argc, char** argv)
 	const std::filesystem::path out = argc > 1 ? argv[1] : ".";
 	const Settings              d;
 
-	const auto shipped = LoadSettings("VitalsHUD.ini");
+	const auto shipped = LoadSettings("EssentialsHUD.ini");
 	Check(shipped.x == d.x && shipped.y == d.y && shipped.scale == d.scale && shipped.width == d.width && shipped.restBarHeight == d.restBarHeight && shipped.iconSize == d.iconSize && shipped.showRest == d.showRest && shipped.showAfflictions == d.showAfflictions && shipped.afflictionSize == d.afflictionSize && shipped.barHeight == d.barHeight &&
 			  shipped.textSize == d.textSize && shipped.enabled == d.enabled && shipped.showTime == d.showTime &&
 			  shipped.showIcons == d.showIcons && shipped.showEmpty == d.showEmpty && shipped.showInVehicle == d.showInVehicle &&
