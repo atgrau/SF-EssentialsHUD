@@ -22,7 +22,7 @@ Textos para copiar en inglés. Pasos en orden.
 - Hacer **público** el repositorio: Settings > General > Danger Zone > Change repository visibility.
 - Activar la web: Settings > Pages > Deploy from a branch > `main`, carpeta `/docs`. Queda en https://atgrau.github.io/SF-EssentialsHUD/
 - **About:** `Starfield HUD for food, drink, rest, afflictions, aid effects, weight, cargo, suit protection and contraband. SFSE plugin.`
-- **Release:** etiqueta `v1.0`, título `Essentials HUD 1.0`, con `release/1.0/SF_EssentialsHUD_1.0.zip`.
+- **Release:** al subir la etiqueta `v1.0` se crea sola, con el zip y `release/1.0/notes.md`.
 
 ## 2. Crear la página
 
