@@ -84,6 +84,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
 .shot text{font-family:var(--font)}
 .shot figcaption{padding:10px 18px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .t1{font-weight:600}
+.opts{margin-top:20px}.opts code{white-space:nowrap}
 .photo{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
 .photo img{display:block;width:100%;height:auto}
 .photo figcaption{padding:10px 18px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -171,6 +172,33 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <div class="card"><h4 data-i18n="s.2.0">Colors and limits</h4><p data-i18n="s.2.1">Choose the colors and when they change, or show something only when it matters.</p></div>
   </div>
   <p class="note" data-i18n="note2">Changes are applied about two seconds after saving the file.</p>
+  <div class="tablewrap"><table class="opts">
+    <tr><th data-i18n="oh0">Option</th><th data-i18n="oh1">Default</th><th data-i18n="oh2">What it does</th></tr>
+    <tr><td><code>bEnabled</code></td><td>1</td><td data-i18n="o0">0 turns the mod off</td></tr>
+    <tr><td><code>iStyle</code></td><td>3</td><td data-i18n="o1">Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, a curved digital display</td></tr>
+    <tr><td><code>fInterference</code><br><code>fLinesOpacity</code></td><td>50<br>22</td><td data-i18n="o2">Screen design: amount of interference and how dark its lines are; 0 = none</td></tr>
+    <tr><td><code>fCurve</code></td><td>50</td><td data-i18n="o3">How curved the visor and the screen are; 0 = flat, below 0 for the right side</td></tr>
+    <tr><td><code>fOpacity</code><br><code>fBackgroundOpacity</code></td><td>100<br>40</td><td data-i18n="o4">Opacity of everything, and of the panel behind; 0 = invisible</td></tr>
+    <tr><td><code>fX</code><br><code>fY</code></td><td>68<br>770</td><td data-i18n="o5">Position on foot: bottom left corner, on a 1920x1080 grid</td></tr>
+    <tr><td><code>bShowInShip</code><br><code>fShipX</code><br><code>fShipY</code></td><td>1<br>101<br>740</td><td data-i18n="o6">Show it in the ship, and its position there</td></tr>
+    <tr><td><code>bShowInVehicle</code></td><td>1</td><td data-i18n="o7">Show it while driving a vehicle</td></tr>
+    <tr><td><code>fScale</code><br><code>fWidth</code></td><td>0.85<br>300</td><td data-i18n="o8">Size of everything, and width</td></tr>
+    <tr><td><code>fRestBarHeight</code><br><code>fBarHeight</code></td><td>8<br>4</td><td data-i18n="o9">Thickness of the rest bar and of the others</td></tr>
+    <tr><td><code>bShowTime</code><br><code>fTextSize</code></td><td>1<br>16</td><td data-i18n="o10">Times and numbers, and their size</td></tr>
+    <tr><td><code>bShowIcons</code><br><code>fIconSize</code></td><td>1<br>24</td><td data-i18n="o11">Icons, and their size</td></tr>
+    <tr><td><code>bShowRest</code></td><td>1</td><td data-i18n="o12">Rest bar</td></tr>
+    <tr><td><code>bShowEmpty</code></td><td>1</td><td data-i18n="o13">With no status, show its bar empty and its icon in red</td></tr>
+    <tr><td><code>fShowBelowMinutes</code></td><td>0</td><td data-i18n="o14">Show food, drink and rest only below these minutes; 0 = always</td></tr>
+    <tr><td><code>bShowWeight</code><br><code>fShowWeightAbove</code></td><td>1<br>0</td><td data-i18n="o15">Weight or ship cargo, and from what % of the maximum; 0 = always</td></tr>
+    <tr><td><code>fWeightOrangeAbove</code><br><code>fWeightRedAbove</code></td><td>85<br>100</td><td data-i18n="o16">When the weight changes color, in % of the maximum</td></tr>
+    <tr><td><code>bShowSuit</code><br><code>fShowSuitBelow</code></td><td>1<br>100</td><td data-i18n="o17">Spacesuit protection, and below what %; 100 = always, 99 = only when it is not full</td></tr>
+    <tr><td><code>bShowAid</code><br><code>fMaxAid</code></td><td>1<br>4</td><td data-i18n="o18">Aid effects, and the most lines at once, up to 8</td></tr>
+    <tr><td><code>bShowLocalTime</code><br><code>bShowUniversalTime</code></td><td>1<br>1</td><td data-i18n="o19">Local time and universal time</td></tr>
+    <tr><td><code>b24HourClock</code></td><td>1</td><td data-i18n="o20">0 = 12-hour clock</td></tr>
+    <tr><td><code>bShowContraband</code><br><code>fContrabandSize</code></td><td>1<br>22</td><td data-i18n="o21">Contraband icon, and its size</td></tr>
+    <tr><td><code>fOrangeBelow</code><br><code>fRedBelow</code></td><td>50<br>20</td><td data-i18n="o22">When the bars change color, in % of what is left</td></tr>
+    <tr><td><code>sGreen</code><br><code>sOrange</code><br><code>sRed</code></td><td>48FF95<br>FFB347<br>FC6270</td><td data-i18n="o23">Colors</td></tr>
+  </table></div>
 </section>
 
 <section id="tech">
@@ -248,7 +276,34 @@ const I18N = {
   "k.2.1": "It adds its bars to the HUD on foot and to the ship’s, with the game’s own icons, and redraws only what changes.",
   "k.3.0": "Requirements",
   "k.3.1": "Starfield 1.16.244 on Steam, SFSE and Address Library. On any other version it does nothing until it is updated.",
-  "foot": "Essentials HUD · A mod for Starfield by Albert Grau"
+  "foot": "Essentials HUD · A mod for Starfield by Albert Grau",
+  "oh0": "Option",
+  "oh1": "Default",
+  "oh2": "What it does",
+  "o0": "0 turns the mod off",
+  "o1": "Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, a curved digital display",
+  "o2": "Screen design: amount of interference and how dark its lines are; 0 = none",
+  "o3": "How curved the visor and the screen are; 0 = flat, below 0 for the right side",
+  "o4": "Opacity of everything, and of the panel behind; 0 = invisible",
+  "o5": "Position on foot: bottom left corner, on a 1920x1080 grid",
+  "o6": "Show it in the ship, and its position there",
+  "o7": "Show it while driving a vehicle",
+  "o8": "Size of everything, and width",
+  "o9": "Thickness of the rest bar and of the others",
+  "o10": "Times and numbers, and their size",
+  "o11": "Icons, and their size",
+  "o12": "Rest bar",
+  "o13": "With no status, show its bar empty and its icon in red",
+  "o14": "Show food, drink and rest only below these minutes; 0 = always",
+  "o15": "Weight or ship cargo, and from what % of the maximum; 0 = always",
+  "o16": "When the weight changes color, in % of the maximum",
+  "o17": "Spacesuit protection, and below what %; 100 = always, 99 = only when it is not full",
+  "o18": "Aid effects, and the most lines at once, up to 8",
+  "o19": "Local time and universal time",
+  "o20": "0 = 12-hour clock",
+  "o21": "Contraband icon, and its size",
+  "o22": "When the bars change color, in % of what is left",
+  "o23": "Colors"
  },
  "es": {
   "title": "Essentials HUD · Mod de Starfield",
@@ -307,7 +362,34 @@ const I18N = {
   "k.2.1": "Añade sus barras al HUD a pie y al de la nave, con los iconos del propio juego, y solo redibuja lo que cambia.",
   "k.3.0": "Requisitos",
   "k.3.1": "Starfield 1.16.244 en Steam, SFSE y Address Library. En otra versión no hace nada hasta que se actualice.",
-  "foot": "Essentials HUD · Un mod para Starfield de Albert Grau"
+  "foot": "Essentials HUD · Un mod para Starfield de Albert Grau",
+  "oh0": "Opción",
+  "oh1": "Por defecto",
+  "oh2": "Qué hace",
+  "o0": "0 apaga el mod",
+  "o1": "Diseño: 1 = básico, recto; 2 = visor, curvo; 3 = pantalla digital curva",
+  "o2": "Diseño pantalla: cantidad de interferencias y oscuridad de sus líneas; 0 = nada",
+  "o3": "Curva del visor y la pantalla; 0 = recto, menos de 0 para el lado derecho",
+  "o4": "Opacidad de todo y del panel de fondo; 0 = invisible",
+  "o5": "Posición a pie: esquina inferior izquierda, en una rejilla de 1920x1080",
+  "o6": "Mostrarlo en la nave y su posición allí",
+  "o7": "Mostrarlo al conducir un vehículo",
+  "o8": "Tamaño de todo y anchura",
+  "o9": "Grosor de la barra de descanso y de las demás",
+  "o10": "Tiempos y números, y su tamaño",
+  "o11": "Iconos y su tamaño",
+  "o12": "Barra de descanso",
+  "o13": "Sin estado, mostrar su barra vacía y su icono en rojo",
+  "o14": "Mostrar comida, bebida y descanso solo por debajo de estos minutos; 0 = siempre",
+  "o15": "Peso o carga de la nave, y desde qué % del máximo; 0 = siempre",
+  "o16": "Cuándo cambia de color el peso, en % del máximo",
+  "o17": "Protección del traje, y por debajo de qué %; 100 = siempre, 99 = solo si no está llena",
+  "o18": "Medicinas y drogas, y el máximo de líneas a la vez, hasta 8",
+  "o19": "Hora local y hora universal",
+  "o20": "0 = reloj de 12 horas",
+  "o21": "Icono de contrabando y su tamaño",
+  "o22": "Cuándo cambian de color las barras, en % de lo que queda",
+  "o23": "Colores"
  },
  "fr": {
   "title": "Essentials HUD · Mod pour Starfield",
@@ -366,7 +448,34 @@ const I18N = {
   "k.2.1": "Il ajoute ses barres au HUD à pied et à celui du vaisseau, avec les icônes du jeu, et ne redessine que ce qui change.",
   "k.3.0": "Prérequis",
   "k.3.1": "Starfield 1.16.244 sur Steam, SFSE et Address Library. Sur toute autre version, il ne fait rien jusqu’à sa mise à jour.",
-  "foot": "Essentials HUD · Un mod pour Starfield par Albert Grau"
+  "foot": "Essentials HUD · Un mod pour Starfield par Albert Grau",
+  "oh0": "Option",
+  "oh1": "Par défaut",
+  "oh2": "Effet",
+  "o0": "0 désactive le mod",
+  "o1": "Style : 1 = simple, plat ; 2 = visière, courbé ; 3 = écran numérique courbé",
+  "o2": "Style écran : quantité d’interférences et noirceur des lignes ; 0 = aucune",
+  "o3": "Courbure de la visière et de l’écran ; 0 = plat, moins de 0 pour le côté droit",
+  "o4": "Opacité de l’ensemble et du panneau de fond ; 0 = invisible",
+  "o5": "Position à pied : coin inférieur gauche, sur une grille de 1920x1080",
+  "o6": "L’afficher dans le vaisseau, et sa position",
+  "o7": "L’afficher en conduisant un véhicule",
+  "o8": "Taille de l’ensemble, et largeur",
+  "o9": "Épaisseur de la barre de repos et des autres",
+  "o10": "Temps et chiffres, et leur taille",
+  "o11": "Icônes, et leur taille",
+  "o12": "Barre de repos",
+  "o13": "Sans statut, afficher la barre vide et l’icône en rouge",
+  "o14": "Afficher nourriture, boisson et repos seulement sous ces minutes ; 0 = toujours",
+  "o15": "Poids ou cargaison, et à partir de quel % du maximum ; 0 = toujours",
+  "o16": "Quand le poids change de couleur, en % du maximum",
+  "o17": "Protection de la combinaison, et sous quel % ; 100 = toujours, 99 = seulement si elle n’est pas pleine",
+  "o18": "Soins et drogues, et le nombre maximal de lignes, jusqu’à 8",
+  "o19": "Heure locale et heure universelle",
+  "o20": "0 = horloge sur 12 heures",
+  "o21": "Icône de contrebande, et sa taille",
+  "o22": "Quand les barres changent de couleur, en % restant",
+  "o23": "Couleurs"
  },
  "de": {
   "title": "Essentials HUD · Starfield-Mod",
@@ -425,7 +534,34 @@ const I18N = {
   "k.2.1": "Es fügt seine Balken dem HUD zu Fuß und dem des Schiffs hinzu, mit den Symbolen des Spiels, und zeichnet nur neu, was sich ändert.",
   "k.3.0": "Voraussetzungen",
   "k.3.1": "Starfield 1.16.244 auf Steam, SFSE und Address Library. In jeder anderen Version tut es nichts, bis es aktualisiert wird.",
-  "foot": "Essentials HUD · Eine Mod für Starfield von Albert Grau"
+  "foot": "Essentials HUD · Eine Mod für Starfield von Albert Grau",
+  "oh0": "Option",
+  "oh1": "Standard",
+  "oh2": "Wirkung",
+  "o0": "0 schaltet die Mod aus",
+  "o1": "Design: 1 = schlicht, flach; 2 = Visier, gewölbt; 3 = gewölbter digitaler Bildschirm",
+  "o2": "Bildschirm-Design: Stärke der Störungen und wie dunkel die Linien sind; 0 = keine",
+  "o3": "Wölbung von Visier und Bildschirm; 0 = flach, unter 0 für die rechte Seite",
+  "o4": "Deckkraft von allem und der Fläche dahinter; 0 = unsichtbar",
+  "o5": "Position zu Fuß: untere linke Ecke, auf einem Raster von 1920x1080",
+  "o6": "Im Schiff anzeigen, und die Position dort",
+  "o7": "Beim Fahren eines Fahrzeugs anzeigen",
+  "o8": "Größe von allem, und Breite",
+  "o9": "Dicke des Erholungsbalkens und der anderen",
+  "o10": "Zeiten und Zahlen, und ihre Größe",
+  "o11": "Symbole, und ihre Größe",
+  "o12": "Erholungsbalken",
+  "o13": "Ohne Status den Balken leer und das Symbol rot anzeigen",
+  "o14": "Essen, Trinken und Erholung erst unter so vielen Minuten anzeigen; 0 = immer",
+  "o15": "Gewicht oder Schiffsfracht, und ab wie viel % des Maximums; 0 = immer",
+  "o16": "Wann das Gewicht die Farbe wechselt, in % des Maximums",
+  "o17": "Anzugschutz, und unter wie viel %; 100 = immer, 99 = nur wenn er nicht voll ist",
+  "o18": "Medizin und Drogen, und die höchste Zahl an Zeilen, bis 8",
+  "o19": "Ortszeit und Universalzeit",
+  "o20": "0 = 12-Stunden-Uhr",
+  "o21": "Symbol für Schmuggelware, und seine Größe",
+  "o22": "Wann die Balken die Farbe wechseln, in % des Rests",
+  "o23": "Farben"
  },
  "it": {
   "title": "Essentials HUD · Mod per Starfield",
@@ -484,7 +620,34 @@ const I18N = {
   "k.2.1": "Aggiunge le sue barre all’HUD a piedi e a quello della nave, con le icone del gioco, e ridisegna solo ciò che cambia.",
   "k.3.0": "Requisiti",
   "k.3.1": "Starfield 1.16.244 su Steam, SFSE e Address Library. Su qualsiasi altra versione non fa nulla finché non viene aggiornato.",
-  "foot": "Essentials HUD · Una mod per Starfield di Albert Grau"
+  "foot": "Essentials HUD · Una mod per Starfield di Albert Grau",
+  "oh0": "Opzione",
+  "oh1": "Predefinito",
+  "oh2": "Cosa fa",
+  "o0": "0 disattiva la mod",
+  "o1": "Stile: 1 = semplice, piatto; 2 = visiera, curvo; 3 = schermo digitale curvo",
+  "o2": "Stile schermo: quantità di interferenze e intensità delle linee; 0 = nessuna",
+  "o3": "Curvatura di visiera e schermo; 0 = piatto, sotto 0 per il lato destro",
+  "o4": "Opacità di tutto e del pannello di sfondo; 0 = invisibile",
+  "o5": "Posizione a piedi: angolo in basso a sinistra, su una griglia 1920x1080",
+  "o6": "Mostrarlo nella nave, e la sua posizione",
+  "o7": "Mostrarlo alla guida di un veicolo",
+  "o8": "Dimensione di tutto, e larghezza",
+  "o9": "Spessore della barra del riposo e delle altre",
+  "o10": "Tempi e numeri, e la loro dimensione",
+  "o11": "Icone, e la loro dimensione",
+  "o12": "Barra del riposo",
+  "o13": "Senza stato, mostrare la barra vuota e l’icona in rosso",
+  "o14": "Mostrare cibo, bevande e riposo solo sotto questi minuti; 0 = sempre",
+  "o15": "Peso o carico della nave, e da quale % del massimo; 0 = sempre",
+  "o16": "Quando il peso cambia colore, in % del massimo",
+  "o17": "Protezione della tuta, e sotto quale %; 100 = sempre, 99 = solo se non è piena",
+  "o18": "Medicine e droghe, e il massimo di righe insieme, fino a 8",
+  "o19": "Ora locale e ora universale",
+  "o20": "0 = orologio a 12 ore",
+  "o21": "Icona del contrabbando, e la sua dimensione",
+  "o22": "Quando le barre cambiano colore, in % di quanto resta",
+  "o23": "Colori"
  }
 };
 function setLang(lang) {
