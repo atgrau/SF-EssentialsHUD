@@ -1,16 +1,22 @@
-[center][size=6][b]Needs [color=#3fe28a]HUD[/color][/b][/size]
-[size=4]Know when to eat, drink and sleep.[/size][/center]
+[center][size=6][b]Vitals [color=#3fe28a]HUD[/color][/b][/size]
+[size=4]Your condition, at a glance.[/size][/center]
 
 [size=5][color=#3fe28a][b]What it does[/b][/color][/size]
-A small display next to your watch shows [b]how long your food, drink and rest bonuses have left[/b].
+A small display next to your watch shows [b]how long your food, drink and rest bonuses have left[/b], and what else you need to keep an eye on.
 [list]
 [*][b]Rest[/b]: the thick bar on top. Well Rested, from sleeping.[/*]
 [*][b]Food[/b] and [b]drink[/b]: the two thin bars below. Fed and Hydrated, in all their levels.[/*]
 [*][b]Exact time[/b] next to each icon, and a bar that empties.[/*]
 [*][b]Color[/b]: green, orange below 50% and red below 20%.[/*]
-[*][b]The game's own icons[/b] for food and drink, one for each level of the status.[/*]
+[*][b]Afflictions[/b]: one icon for each, with the color of its type.[/*]
+[*][b]Aid effects[/b]: the medicines and chems that are working, with their time left.[/*]
+[*][b]Weight[/b]: what you carry and your maximum. Orange near the limit, red when you are over it.[/*]
+[*][b]Spacesuit protection[/b]: only when the environment is wearing it down.[/*]
+[*][b]Contraband[/b]: an icon, only when you carry any.[/*]
 [/list]
-It is shown on foot only, and hides together with the watch. It only displays: [b]no food, status or game rule is changed[/b].
+[b]In your ship[/b] too: the same display, with the [b]cargo[/b] and its capacity instead of your weight, and the contraband warning for the cargo hold.
+
+All the icons are the game's own. It only displays: [b]no food, status or game rule is changed[/b].
 
 Food and drink need the [b]Sustenance[/b] option turned on in [b]Gameplay Options[/b]. Rest works without it.
 
@@ -29,11 +35,13 @@ Food and drink need the [b]Sustenance[/b] option turned on in [b]Gameplay Option
 Start the game through SFSE. There is no plugin to enable.
 
 [size=5][color=#3fe28a][b]Make it yours[/b][/color][/size]
-Edit [b]Data/SFSE/Plugins/NeedsHUD.ini[/b]. Changes are applied about two seconds after saving it, [b]with the game open[/b].
+Edit [b]Data/SFSE/Plugins/VitalsHUD.ini[/b]. Changes are applied about two seconds after saving it, [b]with the game open[/b].
 [list]
 [*]Position, size, length and thickness of the bars.[/*]
 [*]Colors, opacity, and when they change.[/*]
-[*]Hide the times, the icons or the rest bar.[/*]
+[*]Turn each indicator on or off, and the times and icons.[/*]
+[*]A separate position in the ship, or not there at all.[/*]
+[*][b]fShowWeightAbove[/b]: show the weight only near the limit.[/*]
 [*][b]fShowBelowMinutes[/b]: show each bar only when little time is left.[/*]
 [*][b]bShowEmpty[/b]: when you have no status, show its bar empty and its icon in red.[/*]
 [*][b]bShowInVehicle[/b]: also show it while driving.[/*]
@@ -46,10 +54,10 @@ Edit [b]Data/SFSE/Plugins/NeedsHUD.ini[/b]. Changes are applied about two second
 [/list]
 
 [size=5][color=#3fe28a][b]Uninstallation[/b][/color][/size]
-Remove [b]NeedsHUD.dll[/b] and [b]NeedsHUD.ini[/b] from [b]Data/SFSE/Plugins[/b]. It saves nothing in your game.
+Remove [b]VitalsHUD.dll[/b] and [b]VitalsHUD.ini[/b] from [b]Data/SFSE/Plugins[/b]. It saves nothing in your game.
 
 [size=5][color=#3fe28a][b]Something wrong?[/b][/color][/size]
-Tell me your game version and HUD mods, and paste [b]Documents/My Games/Starfield/SFSE/Logs/NeedsHUD.log[/b].
+Tell me your game version and HUD mods, and paste [b]Documents/My Games/Starfield/SFSE/Logs/VitalsHUD.log[/b].
 
 [size=5][color=#3fe28a][b]Goes well with[/b][/color][/size]
 [url=https://www.nexusmods.com/starfield/mods/19318][b]Meal Quality[/b][/url]: better food and drink keep you fed and hydrated for longer, 15, 30 or 60 minutes. The icons then show the quality of what you had.
@@ -63,6 +71,6 @@ Tell me your game version and HUD mods, and paste [b]Documents/My Games/Starfiel
 If you enjoy my mods, you can [url=https://ko-fi.com/artioner][b]support me on Ko-fi[/b][/url]. Thank you!
 
 [size=5][color=#3fe28a][b]Source and permissions[/b][/color][/size]
-Open source under [b]GPL-3.0[/b], with the modding exceptions of CommonLibSF: [url=https://github.com/atgrau/SF-NeedsHUD]source code on GitHub[/url]. You can modify and share it under the same license, with credit and the source. The food and drink icons belong to Bethesda.
+Open source under [b]GPL-3.0[/b], with the modding exceptions of CommonLibSF: [url=https://github.com/atgrau/SF-VitalsHUD]source code on GitHub[/url]. You can modify and share it under the same license, with credit and the source. The icons belong to Bethesda.
 
 Thanks to the authors of SFSE, Address Library and CommonLibSF.

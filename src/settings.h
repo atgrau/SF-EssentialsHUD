@@ -10,7 +10,7 @@ struct Settings
 
 	// Top left corner, on the game's 1920x1080 interface grid
 	double x = 325;
-	double y = 955;
+	double y = 945;
 	double scale = 0.85;
 
 	double width = 260;
@@ -20,10 +20,26 @@ struct Settings
 	double textSize = 16;
 
 	bool showRest = true;
+	bool showAfflictions = true;
+	double afflictionSize = 22;
+	bool showContraband = true;
+
+	bool showWeight = true;  // on foot, what the player carries; in the ship, its cargo
+	double showWeightAbove = 0;
+	double weightOrangeAbove = 85;
+	double weightRedAbove = 100;
+	bool showSuit = true;
+
+	bool showAid = true;
+	double maxAid = 4;
+
 	bool showTime = true;
 	bool showIcons = true;
 	bool showEmpty = false;
 	bool showInVehicle = false;
+	bool showInShip = true;
+	double shipX = 70;
+	double shipY = 595;
 	double showBelowMinutes = 0;  // 0 = always
 
 	double opacity = 100;

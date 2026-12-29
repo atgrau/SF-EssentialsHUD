@@ -1,8 +1,8 @@
-# Needs HUD
+# Vitals HUD
 
-A small on-screen display for Starfield that shows how long your food, drink and rest bonuses have left.
+A small on-screen display for Starfield: food, drink and rest left, afflictions, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
 
-**[Download](https://github.com/atgrau/SF-NeedsHUD/releases/latest)**
+**[Download](https://github.com/atgrau/SF-VitalsHUD/releases/latest)**
 
 ## What it shows
 
@@ -12,10 +12,19 @@ A small on-screen display for Starfield that shows how long your food, drink and
 | Food | Eating (Fed, Well Fed, Very Well Fed) | Thin, below left |
 | Drink | Drinking (Hydrated, Well Hydrated, Very Well Hydrated) | Thin, below right |
 
+| Indicator | Shown |
+|---|---|
+| Afflictions | One icon for each, with the color of its type: red, orange, yellow, blue or purple |
+| Aid effects | Medicines and chems that are working, with their time left |
+| Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
+| Spacesuit protection | Only when it is not full |
+| Contraband | Only when you carry any. In the ship, also when its cargo has any |
+
 - Each bar empties as the time runs out, with the exact time next to its icon.
 - It goes from green to orange below 50% and to red below 20%.
-- Food and drink use the game's own icons, one for each level of the status.
-- It is shown on foot only, and hides together with the watch.
+- The icons are the game's own. Food and drink have one for each level of the status.
+- On foot it is next to the watch and hides together with it. In the ship it has its own position.
+- Each indicator can be turned off.
 
 Food and drink need the Sustenance option turned on in Gameplay Options. Rest works without it.
 
@@ -29,27 +38,36 @@ It only displays: it changes no food, status or game rule, and saves nothing in 
 
 ## Installation
 
-Install the [latest release](https://github.com/atgrau/SF-NeedsHUD/releases/latest) with a mod manager, or copy its `SFSE` folder into the game's `Data` folder. Start the game through SFSE.
+Install the [latest release](https://github.com/atgrau/SF-VitalsHUD/releases/latest) with a mod manager, or copy its `SFSE` folder into the game's `Data` folder. Start the game through SFSE.
 
-To uninstall it, remove `NeedsHUD.dll` and `NeedsHUD.ini` from `Data\SFSE\Plugins`.
+To uninstall it, remove `VitalsHUD.dll` and `VitalsHUD.ini` from `Data\SFSE\Plugins`.
 
 ## Settings
 
-Edit `Data\SFSE\Plugins\NeedsHUD.ini`. Changes are applied about two seconds after saving it, with the game open.
+Edit `Data\SFSE\Plugins\VitalsHUD.ini`. Changes are applied about two seconds after saving it, with the game open.
 
 | Setting | Default | |
 |---|---|---|
 | `bEnabled` | 1 | 0 turns it off |
-| `fX`, `fY` | 325, 955 | Top left corner, on a 1920x1080 grid whatever your resolution |
+| `fX`, `fY` | 325, 945 | Position of the rest row, on a 1920x1080 grid whatever your resolution |
 | `fScale` | 0.85 | Size of everything |
 | `fWidth` | 260 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
 | `bShowRest` | 1 | Rest bar |
-| `bShowTime`, `fTextSize` | 1, 16 | Time left |
+| `bShowAfflictions`, `fAfflictionSize` | 1, 22 | Affliction icons |
+| `bShowContraband` | 1 | Contraband icon |
+| `bShowWeight` | 1 | Weight; in the ship, its cargo |
+| `fShowWeightAbove` | 0 | Show the weight only from this % of the maximum; 0 = always |
+| `fWeightOrangeAbove`, `fWeightRedAbove` | 85, 100 | When the weight changes color, in % of the maximum |
+| `bShowSuit` | 1 | Spacesuit protection |
+| `bShowAid`, `fMaxAid` | 1, 4 | Aid effects, and the most lines at once (1 to 8) |
+| `bShowTime`, `fTextSize` | 1, 16 | Times and numbers |
 | `bShowIcons`, `fIconSize` | 1, 24 | Icons |
 | `fShowBelowMinutes` | 0 | Show a bar only below these minutes; 0 = always |
 | `bShowEmpty` | 0 | 1 = when you have no status, show its bar empty and its icon in red |
 | `bShowInVehicle` | 0 | 1 = also while driving a vehicle |
+| `bShowInShip` | 1 | Also while flying your ship |
+| `fShipX`, `fShipY` | 70, 595 | Position in the ship |
 | `fOpacity` | 100 | 0 = invisible, 100 = solid |
 | `fBackgroundOpacity` | 0 | Dark panel behind the bars |
 | `fOrangeBelow`, `fRedBelow` | 50, 20 | When the color changes, in % of the time left |
@@ -63,12 +81,12 @@ It reads the statuses of the base game. Mods that change their duration or their
 
 ## Technical overview
 
-- `Collect()` runs in the game's main thread five times per second and reads the player's active effects: the hidden effects that last as long as each food and drink status, and the one of Well Rested.
-- `Draw()` runs inside the update of the HUD movie. It adds one object to it and draws the bars and icons there, only when something has changed.
+- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, afflictions and aid items), weight, spacesuit protection and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
+- `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
-- The effect layout is not in CommonLibSF and was checked in 1.16.244 only. That is why the plugin stays inactive on other versions.
+- The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.
 
-If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\NeedsHUD.log`.
+If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\VitalsHUD.log`.
 
 ## Building from source
 
@@ -78,4 +96,4 @@ Requires Git and Visual Studio with the C++ desktop tools. Run `build.cmd`. The 
 
 Copyright (c) 2026 Albert Grau. [GPL-3.0-or-later](LICENSE), with the [modding exceptions](EXCEPTIONS) of CommonLibSF, which it uses.
 
-The food and drink icon outlines in `src/icons.h` come from Starfield and belong to Bethesda Softworks / ZeniMax Media. They are not covered by this license.
+The icon outlines in `src/icons.h` come from Starfield and belong to Bethesda Softworks / ZeniMax Media. They are not covered by this license.

@@ -14,12 +14,12 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "Artioner"
-            VALUE "FileDescription", "Needs HUD - plugin for Starfield (SFSE)"
+            VALUE "FileDescription", "Vitals HUD - plugin for Starfield (SFSE)"
             VALUE "FileVersion", "1.0.0"
-            VALUE "InternalName", "NeedsHUD"
+            VALUE "InternalName", "VitalsHUD"
             VALUE "LegalCopyright", "Copyright (c) 2026 Artioner. GPL-3.0-or-later with the CommonLibSF exceptions."
-            VALUE "OriginalFilename", "NeedsHUD.dll"
-            VALUE "ProductName", "Needs HUD"
+            VALUE "OriginalFilename", "VitalsHUD.dll"
+            VALUE "ProductName", "Vitals HUD"
             VALUE "ProductVersion", "1.0.0"
         END
     END

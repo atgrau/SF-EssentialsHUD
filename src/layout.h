@@ -26,6 +26,31 @@ struct Timer
 	bool  available = true;  // false: the game cannot give this status now
 };
 
+struct Aid
+{
+	std::string name;
+	float left = 0;  // seconds
+
+	bool operator==(const Aid&) const = default;
+};
+
+struct Load
+{
+	float current = 0;
+	float max = 0;  // 0 = not known
+};
+
+// Everything the game tells
+struct State
+{
+	Timer            timers[kKinds];
+	std::vector<int> afflictions;  // indexes of kAfflictionIcons
+	std::vector<Aid> aids;         // the first to end, first
+	Load             load;
+	float            suit = 1;  // protection left, 0 to 1
+	bool             contraband = false;
+};
+
 struct Rect
 {
 	double x, y, w, h;
@@ -50,18 +75,26 @@ struct Label
 	std::string text;  // empty = hidden
 	double x = 0;
 	double y = 0;
+	double w = 0;
 
 	bool operator==(const Label&) const = default;
 };
+
+// The texts: one per kind, weight, suit and the aid lines
+inline constexpr int kMaxAids = 8;
+inline constexpr int kLoadText = kKinds;
+inline constexpr int kSuitText = kKinds + 1;
+inline constexpr int kFirstAidText = kKinds + 2;
+inline constexpr int kTexts = kFirstAidText + kMaxAids;
 
 struct Layout
 {
 	std::vector<Rect>  rects;
 	std::vector<Glyph> icons;
-	Label              labels[kKinds];
+	Label              labels[kTexts];
 
 	bool operator==(const Layout&) const = default;
-	bool Empty() const { return rects.empty(); }
+	bool Empty() const { return rects.empty() && icons.empty() && std::ranges::all_of(labels, [](const Label& l) { return l.text.empty(); }); }
 };
 
 inline std::string FormatTime(float a_seconds)
@@ -73,75 +106,122 @@ inline std::string FormatTime(float a_seconds)
 	return text;
 }
 
-// Rest above, on a thick bar of the whole width; food and drink below, half each:
+// The left end of the rest row is 0,0. Every part keeps its place even when the others
+// are not shown:
 //
-//   (icon) 20:00
-//   ==============================
-//   --------------  --------------
-//   (icon) 28:12    (icon) 14:03
-inline Layout MakeLayout(const Settings& s, const Timer (&a_timers)[kKinds])
+//   (aid) 4:32  Name
+//   (weight) 180 / 230   (suit) 85%
+//   ==============       ==============
+//   (rest) 20:00
+//   ===================================
+//   ==============       ==============
+//   (food) 28:12         (drink) 14:03
+//   (affliction) (affliction)  (contraband)
+inline Layout MakeLayout(const Settings& s, const State& a_state)
 {
 	constexpr double kGap = 6;
 	constexpr double kMargin = 8;  // of the dark panel, around everything
 
 	Layout out;
-	bool   visible[kKinds];
-	bool   any = false;
-	for (int i = 0; i < kKinds; i++) {
-		const auto active = a_timers[i].left > 0;
-		visible[i] = active ? (s.showBelowMinutes <= 0 || a_timers[i].left <= s.showBelowMinutes * 60) : s.showEmpty && a_timers[i].available;
-		visible[i] = visible[i] && (i != kRest || s.showRest);
-		any = any || visible[i];
-	}
-	if (!any)
-		return out;
+	double top = 1e9, bottom = -1e9;  // what is used
+	const auto use = [&](double a_top, double a_height) {
+		top = std::min(top, a_top);
+		bottom = std::max(bottom, a_top + a_height);
+	};
 
-	// Every bar keeps its place even when the others are not shown
-	const auto row = std::max(s.showIcons ? s.iconSize : 0.0, s.showTime ? s.textSize * 1.2 : 0.0);
-	const auto restBar = row > 0 ? row + kGap : 0.0;
+	const auto textHeight = s.textSize * 1.2;
+	const auto row = std::max(s.showIcons ? s.iconSize : 0.0, s.showTime ? textHeight : 0.0);
+	const auto rowGap = row > 0 ? row + kGap : 0.0;
+	const auto restBar = rowGap;
 	const auto bars = restBar + s.restBarHeight + kGap;
 	const auto lowerRow = bars + s.barHeight + kGap;
+	const auto afflictionRow = lowerRow + rowGap;
+	const auto upperBar = -2 * kGap - s.barHeight;
+	const auto upperRow = upperBar - rowGap;
 	const auto half = (s.width - 2 * kGap) / 2;
+	const auto right = half + 2 * kGap;
 
-	if (s.backgroundOpacity > 0) {
-		const auto top = (visible[kRest] ? 0.0 : bars) - kMargin;
-		const auto bottom = (visible[kFood] || visible[kDrink] ? lowerRow + row : restBar + s.restBarHeight) + kMargin;
-		out.rects.push_back({ -kMargin, top, s.width + 2 * kMargin, bottom - top, 0x000000, s.backgroundOpacity / 100 });
-	}
+	// An icon with its text, and their bar
+	const auto part = [&](int a_text, const Icon& a_icon, const std::string& a_value, double a_x, double a_rowTop, double a_barTop, double a_width, double a_height, double a_fraction, std::uint32_t a_color, std::uint32_t a_iconColor) {
+		use(std::min(a_rowTop, a_barTop), std::max(a_rowTop + row, a_barTop + a_height) - std::min(a_rowTop, a_barTop));
+		out.rects.push_back({ a_x, a_barTop, a_width, a_height, 0xFFFFFF, 0.25 });
+		if (a_fraction > 0)
+			out.rects.push_back({ a_x, a_barTop, a_width * a_fraction, a_height, a_color, 0.95 });
+
+		auto textX = a_x;
+		if (s.showIcons) {
+			const auto scale = s.iconSize / std::max(a_icon.bottom - a_icon.top, a_icon.right - a_icon.left);
+			// All of them the same width, so that the texts stay in line
+			const auto slot = s.iconSize * 0.9;
+			out.icons.push_back({ &a_icon, a_x + slot / 2 - scale * (a_icon.left + a_icon.right) / 2, a_rowTop + row / 2 - scale * (a_icon.top + a_icon.bottom) / 2, scale, a_iconColor, 1.0 });
+			textX += slot + 6;
+		}
+		if (s.showTime)
+			out.labels[a_text] = { a_value, textX, a_rowTop + (row - textHeight) / 2, s.width };
+	};
 
 	for (int i = 0; i < kKinds; i++) {
-		if (!visible[i])
-			continue;
-
-		const auto& timer = a_timers[i];
+		const auto& timer = a_state.timers[i];
+		const auto  shown = timer.left > 0 ? (s.showBelowMinutes <= 0 || timer.left <= s.showBelowMinutes * 60) : s.showEmpty && timer.available;
 		const auto  rest = i == kRest;
-		const auto  x = i == kDrink ? half + 2 * kGap : 0.0;
-		const auto  y = rest ? restBar : bars;
-		const auto  width = rest ? s.width : half;
-		const auto  height = rest ? s.restBarHeight : s.barHeight;
-		const auto  rowTop = rest ? 0.0 : lowerRow;
+		if (!shown || (rest && !s.showRest))
+			continue;
 
 		// In whole seconds, like the text: nothing to redraw in between
 		const auto left = std::ceil(std::max(timer.left, 0.0f));
 		const auto fraction = timer.total > 0 ? std::clamp(static_cast<double>(left) / timer.total, 0.0, 1.0) : 0.0;
 		const auto percent = fraction * 100;
 		const auto color = fraction <= 0 || percent < s.redBelow ? s.red : percent < s.orangeBelow ? s.orange : s.green;
-
-		out.rects.push_back({ x, y, width, height, 0xFFFFFF, 0.25 });
-		if (fraction > 0)
-			out.rects.push_back({ x, y, width * fraction, height, color, 0.95 });
-
-		auto textX = x;
-		if (s.showIcons) {
-			const auto& icon = kIcons[i][std::clamp(timer.level, 0, 2)];
-			const auto  scale = s.iconSize / (icon.bottom - icon.top);
-			// All of them as wide as the first level, so that the times stay in line
-			const auto slot = s.iconSize * 0.9;
-			out.icons.push_back({ &icon, x + slot / 2 - scale * (icon.left + icon.right) / 2, rowTop + (row - s.iconSize) / 2 - scale * icon.top, scale, color, 1.0 });
-			textX += slot + 6;
-		}
-		if (s.showTime)
-			out.labels[i] = { FormatTime(timer.left), textX, rowTop + (row - s.textSize * 1.2) / 2 };
+		part(i, kIcons[i][std::clamp(timer.level, 0, 2)], FormatTime(timer.left), i == kDrink ? right : 0.0,
+			rest ? 0.0 : lowerRow, rest ? restBar : bars, rest ? s.width : half, rest ? s.restBarHeight : s.barHeight, fraction, color, color);
 	}
+
+	if (s.showWeight && a_state.load.max > 0) {
+		// The game compares them without decimals too
+		const auto current = std::floor(std::max(a_state.load.current, 0.0f));
+		const auto max = std::max(std::floor(a_state.load.max), 1.0f);
+		const auto percent = 100.0 * current / max;
+		const auto color = percent > s.weightRedAbove ? s.red : percent > s.weightOrangeAbove ? s.orange : s.green;
+		if (percent >= s.showWeightAbove)
+			part(kLoadText, kWeightIcon, std::to_string(static_cast<int>(current)) + " / " + std::to_string(static_cast<int>(max)),
+				0, upperRow, upperBar, half, s.barHeight, std::min(percent / 100, 1.0), color, color == s.green ? 0xFFFFFF : color);
+	}
+
+	if (const auto percent = std::floor(std::clamp(a_state.suit, 0.0f, 1.0f) * 100 + 0.5); s.showSuit && percent < 100) {
+		const auto color = percent < s.redBelow ? s.red : percent < s.orangeBelow ? s.orange : s.green;
+		part(kSuitText, kSuitIcon, std::to_string(static_cast<int>(percent)) + "%", right, upperRow, upperBar, half, s.barHeight, percent / 100, color, color == s.green ? 0xFFFFFF : color);
+	}
+
+	if (s.showAid) {
+		const auto count = std::min({ static_cast<int>(a_state.aids.size()), static_cast<int>(s.maxAid), kMaxAids });
+		const auto step = textHeight + 4;
+		auto       y = s.showWeight || s.showSuit ? upperRow - kGap : -kGap;
+		for (int i = 0; i < count; i++) {
+			y -= step;
+			use(y, textHeight);
+			const auto scale = s.textSize / (kAidIcon.bottom - kAidIcon.top);
+			if (s.showIcons)
+				out.icons.push_back({ &kAidIcon, -scale * kAidIcon.left, y + (textHeight - s.textSize) / 2 - scale * kAidIcon.top, scale, 0xFFFFFF, 1.0 });
+			out.labels[kFirstAidText + i] = { FormatTime(a_state.aids[i].left) + "  " + a_state.aids[i].name, s.showIcons ? s.textSize + 6 : 0.0, y, s.width * 1.5 };
+		}
+	}
+
+	if (s.showAfflictions) {
+		for (std::size_t i = 0; i < a_state.afflictions.size(); i++) {
+			const auto& [icon, color] = kAfflictionIcons[a_state.afflictions[i]];
+			const auto  scale = s.afflictionSize / (icon.bottom - icon.top);
+			const auto  step = scale * (icon.right - icon.left) + 4;
+			out.icons.push_back({ &icon, i * step - scale * icon.left, afflictionRow - scale * icon.top, scale, color, 1.0 });
+			use(afflictionRow, s.afflictionSize);
+		}
+	}
+	if (s.showContraband && a_state.contraband) {
+		const auto scale = s.afflictionSize / (kContrabandIcon.bottom - kContrabandIcon.top);
+		out.icons.push_back({ &kContrabandIcon, s.width - scale * kContrabandIcon.right, afflictionRow - scale * kContrabandIcon.top, scale, kContrabandColor, 1.0 });
+		use(afflictionRow, s.afflictionSize);
+	}
+
+	if (s.backgroundOpacity > 0 && bottom > top)
+		out.rects.insert(out.rects.begin(), { -kMargin, top - kMargin, s.width + 2 * kMargin, bottom - top + 2 * kMargin, 0x000000, s.backgroundOpacity / 100 });
 	return out;
 }

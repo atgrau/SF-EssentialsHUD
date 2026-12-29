@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Needs HUD: how long the food, drink and rest statuses have left, on screen.
+// Vitals HUD: food, drink and rest left, afflictions, aid effects, weight, spacesuit
+// protection and contraband, on screen, on foot and in the ship.
 //
 // Two parts that only share a small snapshot:
-//   Collect()  runs in the game's main thread and reads the player's active effects
+//   Collect()  runs in the game's main thread and reads the player
 //   Draw()     runs inside the HUD movie's own update and draws on top of it
 #include "layout.h"
 #include "settings.h"
@@ -10,10 +11,17 @@
 #include <SFSE/SFSE.h>
 
 #include <RE/A/Actor.h>
+#include <RE/A/ActorValueInfo.h>
+#include <RE/A/AlchemyItem.h>
+#include <RE/B/BGSKeyword.h>
+#include <RE/B/BGSInventoryItem.h>
+#include <RE/B/BGSInventoryList.h>
 #include <RE/B/BSLock.h>
+#include <RE/M/MagicItem.h>
 #include <RE/P/PlayerCamera.h>
 #include <RE/P/PlayerCharacter.h>
 #include <RE/T/TESGlobal.h>
+#include <RE/T/TESObjectMISC.h>
 #include <RE/U/UI.h>
 
 #include <RE/S/ScaleformGFxASMovieRootBase.h>  // needs UI.h before it
@@ -21,12 +29,13 @@
 #include <atomic>
 #include <chrono>
 #include <mutex>
+#include <span>
 #include <sstream>
 
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
 	v.PluginVersion({ 1, 0, 0, 0 });
-	v.PluginName("NeedsHUD");
+	v.PluginName("VitalsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
 	v.IsLayoutDependent(true);
@@ -41,10 +50,9 @@ namespace
 	using MovieRoot = RE::Scaleform::GFx::ASMovieRootBase;
 
 	constexpr auto kInterval = std::chrono::milliseconds(200);
-	constexpr auto kName = "NeedsHUD";
+	constexpr auto kName = "VitalsHUD";
 
 	constexpr const char* kKindNames[kKinds] = { "Food", "Drink", "Rest" };
-	constexpr const char* kTextNames[kKinds] = { "Text0", "Text1", "Text2" };
 
 	// Starfield.esm: the effects behind each status, by level
 	constexpr std::uint32_t kEffects[kKinds][3] = {
@@ -53,16 +61,49 @@ namespace
 		{ 0x05C527, 0, 0 },  // WellRestedEffect
 	};
 
+	// Starfield.esm: the keywords ENV_Icon_PE_AFFL_* that tell the game which icon an
+	// affliction has, in the order of kAfflictionIcons
+	constexpr std::initializer_list<std::uint32_t> kAfflictionKeywords[] = {
+		{ 0x303981, 0x30398A, 0x303992 },                                                    // puncture wounds, contusions, lacerations
+		{ 0x303988, 0x30398E },                                                              // burns, frostbite
+		{ 0x303987, 0x303989, 0x30398F, 0x303990, 0x303991, 0x303993, 0x303994, 0x303995 },  // brain injury, concussion, heatstroke, hernia, hypothermia, lung damage, poisoning, radiation
+		{ 0x30398B, 0x30398C, 0x30398D, 0x303996, 0x303997 },                                // dislocated limb, fractured limb and skull, sprain, torn muscle
+		{ 0x303982, 0x303983, 0x303984, 0x303985, 0x303986 },                                // infections
+	};
+	static_assert(std::size(kAfflictionKeywords) == std::size(kAfflictionIcons));
+
+	constexpr std::uint32_t kAidKeywords[] = { 0x0F4AE7, 0x2C1C7A };  // ObjectTypeChem, ObjectTypeAid
+	constexpr std::uint32_t kContrabandKeyword = 0x2CD252;
+	constexpr std::uint32_t kSuitValue = 0x000313;  // ENV_Damage_Soak: full = protected, 0 = used up
+
+	// The two HUDs of the game, each one a different movie
+	enum Hud
+	{
+		kFoot,
+		kShip,
+		kHuds
+	};
+
+	struct HudInfo
+	{
+		const char* menu;
+		const char* group;  // a part of it to go along with: shown and hidden at the same time
+	};
+	constexpr HudInfo kHudInfo[kHuds] = {
+		{ "HUDMenu", "BottomLeftGroup_mc" },
+		{ "SpaceshipHudMenu", "PowerAllocationComponentWrapper_mc" },
+	};
+
 	struct Snapshot
 	{
 		Settings settings;
-		Timer    timers[kKinds];
-		bool     visible = false;
+		State    state;
+		bool     visible[kHuds]{};
 	};
 
 	std::mutex              g_lock;
 	Snapshot                g_snapshot;             // guarded by g_lock
-	std::atomic<MovieRoot*> g_hudRoot{ nullptr };  // only compared, never followed
+	std::atomic<MovieRoot*> g_hudRoots[kHuds]{};    // only compared, never followed
 
 	// ---------------------------------------------------------------- game data
 
@@ -82,13 +123,35 @@ namespace
 		return *reinterpret_cast<const T*>(a_object + a_offset);
 	}
 
-	void ReadTimers(RE::PlayerCharacter* a_player, Timer (&a_timers)[kKinds])
+	// -1 when it is not an affliction
+	int AfflictionType(const RE::MagicItem* a_spell)
+	{
+		for (const auto* keyword : a_spell->keywords) {
+			const auto id = keyword ? keyword->GetFormID() : 0;
+			for (int type = 0; type < static_cast<int>(std::size(kAfflictionKeywords)); type++)
+				if (std::ranges::find(kAfflictionKeywords[type], id) != kAfflictionKeywords[type].end())
+					return type;
+		}
+		return -1;
+	}
+
+	bool HasKeyword(const RE::BGSKeywordForm& a_form, std::span<const std::uint32_t> a_ids)
+	{
+		return std::ranges::any_of(a_form.keywords, [&](const auto* a_keyword) {
+			return a_keyword && std::ranges::find(a_ids, a_keyword->GetFormID()) != a_ids.end();
+		});
+	}
+
+	void ReadEffects(RE::PlayerCharacter* a_player, State& a_state)
 	{
 		auto* target = static_cast<RE::MagicTarget*>(a_player);
 		using GetList = ActiveEffectList* (*)(RE::MagicTarget*);
 		auto* list = (*reinterpret_cast<GetList**>(target))[8](target);
 		if (!list)
 			return;
+
+		std::vector<const RE::MagicItem*> spells;  // each affliction has several effects
+		std::vector<std::pair<const RE::MagicItem*, float>> aids;
 
 		list->lock.LockRead();
 		for (std::uint32_t i = 0; i < list->size; i++) {
@@ -98,19 +161,100 @@ namespace
 			if (!base)
 				continue;
 
+			const auto* spell = Field<const RE::MagicItem*>(effect, 0x58);
+			if (spell && std::ranges::find(spells, spell) == spells.end()) {
+				spells.push_back(spell);
+				if (const auto type = AfflictionType(spell); type >= 0)
+					a_state.afflictions.push_back(type);
+				if (spell->Is(RE::FormType::kALCH) && HasKeyword(*spell, kAidKeywords))
+					aids.push_back({ spell, 0.0f });
+			}
+
+			const auto total = Field<float>(effect, 0x84);
+			const auto left = total - Field<float>(effect, 0x80);
+			// The shortest ones are healing and screen effects
+			if (const auto aid = std::ranges::find(aids, spell, &std::pair<const RE::MagicItem*, float>::first); aid != aids.end() && total >= 30)
+				aid->second = std::max(aid->second, left);
+
 			const auto id = base->GetFormID();
 			for (int kind = 0; kind < kKinds; kind++) {
 				const auto found = std::ranges::find(kEffects[kind], id);
 				if (!id || found == std::end(kEffects[kind]))
 					continue;
-				const auto total = Field<float>(effect, 0x84);
-				const auto left = total - Field<float>(effect, 0x80);
 				// A shorter status can be hidden under a longer one
-				if (left > a_timers[kind].left)
-					a_timers[kind] = { left, total, static_cast<int>(found - std::begin(kEffects[kind])), true };
+				if (left > a_state.timers[kind].left)
+					a_state.timers[kind] = { left, total, static_cast<int>(found - std::begin(kEffects[kind])), true };
 			}
 		}
 		list->lock.UnlockRead();
+		std::ranges::sort(a_state.afflictions);
+
+		for (const auto& [item, left] : aids) {
+			const auto* name = item->GetFullName();
+			if (left > 0 && name && *name)
+				a_state.aids.push_back({ name, left });
+		}
+		std::ranges::sort(a_state.aids, {}, [](const Aid& a_aid) { return std::pair(a_aid.left, a_aid.name); });
+	}
+
+	// The ship the player flies. The ship HUD reads its cargo from here
+	RE::TESObjectREFR* GetShip()
+	{
+		static const REL::Relocation<RE::TESObjectREFR**> ship{ REL::ID(918548) };
+		return *ship;
+	}
+
+	Load ReadLoad(RE::PlayerCharacter* a_player, RE::TESObjectREFR* a_ship)
+	{
+		using GetFloat = float (*)(RE::TESObjectREFR*);
+		static const REL::Relocation<GetFloat> weight{ REL::ID(63597) };
+		static const REL::Relocation<GetFloat> maxWeight{ REL::ID(100785) };
+		static const REL::Relocation<GetFloat> maxCargo{ REL::ID(119925) };
+
+		if (a_ship)
+			return { weight(a_ship), maxCargo(a_ship) };
+		return { weight(a_player), maxWeight(a_player) };
+	}
+
+	float ReadSuit(RE::PlayerCharacter* a_player)
+	{
+		static const auto* value = RE::TESForm::LookupByID<RE::ActorValueInfo>(kSuitValue);
+		if (!value)
+			return 1;
+		const auto current = a_player->GetActorValue(*value);
+		const auto full = current - a_player->GetModifier(RE::ACTOR_VALUE_MODIFIER::kDamage, *value);
+		return full > 0 ? current / full : 1;
+	}
+
+	bool HasContraband(const RE::TESObjectREFR* a_owner)
+	{
+		bool found = false;
+		a_owner->ForEachInventoryItem([&](const RE::BGSInventoryItem& a_item) {
+			const RE::BGSKeywordForm* keywords = nullptr;
+			if (const auto* misc = a_item.object->As<RE::TESObjectMISC>())
+				keywords = misc;
+			else if (const auto* aid = a_item.object->As<RE::AlchemyItem>())
+				keywords = aid;
+			found = keywords && HasKeyword(*keywords, { &kContrabandKeyword, 1 });
+			return found ? RE::BSContainer::ForEachResult::kStop : RE::BSContainer::ForEachResult::kContinue;
+		});
+		return found;
+	}
+
+	// Looks at every item, so not as often as the rest
+	bool ReadContraband(const RE::PlayerCharacter* a_player, const RE::TESObjectREFR* a_ship)
+	{
+		static Clock::time_point            next{};
+		static const RE::TESObjectREFR*     lastShip = nullptr;
+		static bool                         found = false;
+
+		const auto now = Clock::now();
+		if (now < next && a_ship == lastShip)
+			return found;
+		next = now + std::chrono::seconds(2);
+		lastShip = a_ship;
+		found = HasContraband(a_player) || (a_ship && HasContraband(a_ship));
+		return found;
 	}
 
 	// The items give their status only while this global is 1 or more
@@ -120,20 +264,39 @@ namespace
 		return !global || global->GetValue() >= 1;
 	}
 
-	bool IsOnFoot(const RE::UI* a_ui, bool a_allowVehicle)
+	bool IsDriving()
 	{
-		static const auto* shipHud = new RE::BSFixedString("SpaceshipHudMenu");
-		if (a_ui->IsMenuOpen(*shipHud))
-			return false;
-
 		const auto* camera = RE::PlayerCamera::GetSingleton();
-		return a_allowVehicle || !camera || !camera->QCameraEquals(RE::CameraState::kVehicle);
+		return camera && camera->QCameraEquals(RE::CameraState::kVehicle);
+	}
+
+	// Only when something changes, to check it later
+	void LogState(const State& a_state, bool a_inShip)
+	{
+		static bool        timers[kKinds]{};
+		static std::string last;
+
+		for (int kind = 0; kind < kKinds; kind++) {
+			const auto& timer = a_state.timers[kind];
+			const auto  active = timer.left > 0;
+			if (std::exchange(timers[kind], active) == active)
+				continue;
+			if (active)
+				REX::INFO("{} status: {} left of {}", kKindNames[kind], FormatTime(timer.left), FormatTime(timer.total));
+			else
+				REX::INFO("{} status ended", kKindNames[kind]);
+		}
+
+		const auto text = std::format("{}: afflictions {}, aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
+			a_state.afflictions.size(), a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
+		if (std::exchange(last, text) != text)
+			REX::INFO("{}; weight {:.1f}", text, a_state.load.current);
 	}
 
 	// The .ini is read again when it changes, so it can be adjusted with the game open
 	bool ReloadSettings(Settings& a_settings)
 	{
-		static const auto                      path = PluginFolder() / "NeedsHUD.ini";
+		static const auto                      path = PluginFolder() / "VitalsHUD.ini";
 		static std::filesystem::file_time_type lastWrite{};
 		static Clock::time_point               nextCheck{};
 		static bool                            loaded = false;
@@ -151,7 +314,7 @@ namespace
 			return false;
 
 		if (error)
-			REX::WARN("NeedsHUD.ini not found: using the defaults");
+			REX::WARN("VitalsHUD.ini not found: using the defaults");
 		loaded = true;
 		lastWrite = write;
 		a_settings = LoadSettings(path);
@@ -163,7 +326,6 @@ namespace
 	{
 		static Clock::time_point next{};
 		static Settings          settings;
-		static bool              logged[kKinds]{};
 
 		const auto now = Clock::now();
 		if (now < next)
@@ -175,41 +337,45 @@ namespace
 		Snapshot snapshot;
 		snapshot.settings = settings;
 
-		MovieRoot*  root = nullptr;
+		MovieRoot*  roots[kHuds]{};
 		const auto* ui = RE::UI::GetSingleton();
 		auto*       player = RE::PlayerCharacter::GetSingleton();
 		if (ui && player && player->parentCell) {
-			static const auto* hudMenu = new RE::BSFixedString("HUDMenu");
-			if (const auto movie = ui->GetMenuMovie(*hudMenu))
-				root = movie->asMovieRoot.get();
+			static const RE::BSFixedString* menus[kHuds] = { new RE::BSFixedString(kHudInfo[kFoot].menu), new RE::BSFixedString(kHudInfo[kShip].menu) };
+			for (int hud = 0; hud < kHuds; hud++)
+				if (const auto movie = ui->GetMenuMovie(*menus[hud]))
+					roots[hud] = movie->asMovieRoot.get();
 
-			if (root && settings.enabled) {
+			const auto inShip = ui->IsMenuOpen(*menus[kShip]);
+			if (settings.enabled && roots[inShip ? kShip : kFoot]) {
 				const auto  sustenance = IsSustenanceOn();
 				static auto loggedSustenance = !sustenance;
 				if (std::exchange(loggedSustenance, sustenance) != sustenance)
 					REX::INFO("Sustenance option: {}", sustenance ? "on" : "off");
-				snapshot.timers[kFood].available = snapshot.timers[kDrink].available = sustenance;
-				ReadTimers(player, snapshot.timers);
-				snapshot.visible = IsOnFoot(ui, settings.showInVehicle);
-			}
-		}
 
-		for (int kind = 0; kind < kKinds; kind++) {
-			const auto active = snapshot.timers[kind].left > 0;
-			if (active != logged[kind] && root) {
-				logged[kind] = active;
-				if (active)
-					REX::INFO("{} status: {} left of {}", kKindNames[kind], FormatTime(snapshot.timers[kind].left), FormatTime(snapshot.timers[kind].total));
-				else
-					REX::INFO("{} status ended", kKindNames[kind]);
+				auto& state = snapshot.state;
+				auto* ship = inShip ? GetShip() : nullptr;
+				state.timers[kFood].available = state.timers[kDrink].available = sustenance;
+				ReadEffects(player, state);
+				if (settings.showWeight)
+					state.load = ReadLoad(player, ship);
+				if (settings.showSuit)
+					state.suit = ReadSuit(player);
+				if (settings.showContraband)
+					state.contraband = ReadContraband(player, ship);
+				LogState(state, inShip);
+
+				snapshot.visible[kShip] = inShip && settings.showInShip;
+				snapshot.visible[kFoot] = !inShip && (settings.showInVehicle || !IsDriving());
 			}
 		}
 
 		{
 			const std::scoped_lock lock{ g_lock };
-			g_snapshot = snapshot;
+			g_snapshot = std::move(snapshot);
 		}
-		g_hudRoot.store(root);
+		for (int hud = 0; hud < kHuds; hud++)
+			g_hudRoots[hud].store(roots[hud]);
 	}
 
 	// ----------------------------------------------------------------- HUD movie
@@ -235,18 +401,23 @@ namespace
 		return object;
 	}
 
-	// The HUDMenu object: the movie's root, in the original HUD and in StarUI's
-	Value FindHud(MovieRoot* a_root)
+	// The object of the menu: the movie's root in the HUD on foot, one of its children in the ship's
+	Value FindHud(MovieRoot* a_root, const char* a_group)
 	{
 		for (const auto* path : { "root1", "root", "root1.Menu_mc" }) {
 			Value hud;
-			if (a_root->GetVariable(&hud, path) && hud.IsDisplayObject() && hud.HasMember("BottomLeftGroup_mc"))
+			if (a_root->GetVariable(&hud, path) && hud.IsDisplayObject() && hud.HasMember(a_group))
 				return hud;
 		}
 		return {};
 	}
 
-	Value CreateWidget(MovieRoot* a_root, Value& a_hud)
+	std::string TextName(int a_index)
+	{
+		return std::format("Text{}", a_index);
+	}
+
+	Value CreateWidget(MovieRoot* a_root, Value& a_hud, const char* a_group)
 	{
 		// A MovieClip, because the HUD applies the game's HUD opacity to its MovieClip children
 		auto widget = Create(a_root, "flash.display.MovieClip");
@@ -261,11 +432,11 @@ namespace
 		if (!panel.IsDisplayObject())
 			return {};
 		panel.SetMember("name", "Panel");
-		for (const auto* name : kTextNames) {
+		for (int i = 0; i < kTexts; i++) {
 			auto text = Create(a_root, "flash.text.TextField");
 			if (!text.IsDisplayObject())
 				return {};
-			text.SetMember("name", name);
+			text.SetMember("name", TextName(i).c_str());
 			text.SetMember("selectable", false);
 			text.SetMember("embedFonts", true);
 			Call(panel, "addChild", { text });
@@ -273,7 +444,7 @@ namespace
 		Call(widget, "addChild", { panel });
 
 		Value group, alpha;
-		if (a_hud.GetMember("BottomLeftGroup_mc", &group) && group.IsObject() && group.GetMember("alpha", &alpha) && alpha.IsNumber())
+		if (a_hud.GetMember(a_group, &group) && group.IsObject() && group.GetMember("alpha", &alpha) && alpha.IsNumber())
 			widget.SetMember("alpha", alpha);
 
 		if (!Call(a_hud, "addChild", { widget }))
@@ -342,8 +513,7 @@ namespace
 		if (a_label.text.empty())
 			return;
 
-		const auto width = s.textSize * 5;
-		a_field.SetMember("width", width);
+		a_field.SetMember("width", a_label.w);
 		a_field.SetMember("height", s.textSize * 1.6);
 		a_field.SetMember("x", a_label.x);
 		a_field.SetMember("y", a_label.y);
@@ -372,6 +542,11 @@ namespace
 		Call(a_graphics, "beginFill", { Value(a_glyph.color), Value(a_glyph.alpha) });
 		std::istringstream path(a_glyph.icon->path);
 		for (char command; path >> command;) {
+			if (command == 'F') {
+				Call(a_graphics, "endFill");
+				Call(a_graphics, "beginFill", { Value(a_glyph.color), Value(a_glyph.alpha) });
+				continue;
+			}
 			double a = 0, b = 0, c = 0, d = 0;
 			path >> a >> b;
 			if (command == 'M') {
@@ -386,10 +561,14 @@ namespace
 		Call(a_graphics, "endFill");
 	}
 
-	void Draw(MovieRoot* a_root)
+	void Draw(MovieRoot* a_root, Hud a_hud)
 	{
-		static bool   reported = false;
-		static Layout drawn;  // what the widget shows now
+		static bool   reportedByHud[kHuds]{};
+		static Layout drawnByHud[kHuds];  // what each widget shows now
+
+		auto&       reported = reportedByHud[a_hud];
+		auto&       drawn = drawnByHud[a_hud];
+		const auto* groupName = kHudInfo[a_hud].group;
 
 		Snapshot snapshot;
 		{
@@ -397,32 +576,32 @@ namespace
 			snapshot = g_snapshot;
 		}
 
-		auto hud = FindHud(a_root);
+		auto hud = FindHud(a_root, groupName);
 		if (!hud.IsDisplayObject()) {
 			if (!std::exchange(reported, true))
-				REX::ERROR("HUD not recognised: nothing will be shown");
+				REX::ERROR("{} not recognised: nothing will be shown there", kHudInfo[a_hud].menu);
 			return;
 		}
 
-		const auto layout = snapshot.visible ? MakeLayout(snapshot.settings, snapshot.timers) : Layout{};
+		const auto layout = snapshot.visible[a_hud] ? MakeLayout(snapshot.settings, snapshot.state) : Layout{};
 		auto       widget = Child(hud, kName);
 		if (!widget.IsDisplayObject()) {
 			if (layout.Empty())
 				return;
-			widget = CreateWidget(a_root, hud);
+			widget = CreateWidget(a_root, hud, groupName);
 			if (!widget.IsDisplayObject()) {
 				if (!std::exchange(reported, true))
-					REX::ERROR("The bars could not be added to the HUD");
+					REX::ERROR("The bars could not be added to {}", kHudInfo[a_hud].menu);
 				return;
 			}
 			drawn = {};
-			REX::INFO("Bars added to the HUD");
+			REX::INFO("Bars added to {}", kHudInfo[a_hud].menu);
 		}
 
-		// Hide together with the watch: dialogue, scanner and other moments without HUD
+		// Hide together with that part of the HUD: dialogue, scanner and other moments without HUD
 		bool  hudVisible = true;
 		Value group, visible;
-		if (hud.GetMember("BottomLeftGroup_mc", &group) && group.IsObject() && group.GetMember("visible", &visible) && visible.IsBoolean())
+		if (hud.GetMember(groupName, &group) && group.IsObject() && group.GetMember("visible", &visible) && visible.IsBoolean())
 			hudVisible = visible.GetBoolean();
 
 		const auto show = hudVisible && !layout.Empty();
@@ -434,8 +613,8 @@ namespace
 		auto        panel = Child(widget, "Panel");
 		if (!panel.IsDisplayObject())
 			return;
-		panel.SetMember("x", s.x);
-		panel.SetMember("y", s.y);
+		panel.SetMember("x", a_hud == kShip ? s.shipX : s.x);
+		panel.SetMember("y", a_hud == kShip ? s.shipY : s.y);
 		panel.SetMember("scaleX", s.scale);
 		panel.SetMember("scaleY", s.scale);
 		panel.SetMember("alpha", s.opacity / 100);
@@ -458,8 +637,8 @@ namespace
 			REX::ERROR("The HUD does not allow drawing: only the times will be shown");
 		}
 
-		for (int i = 0; i < kKinds; i++) {
-			auto text = Child(panel, kTextNames[i]);
+		for (int i = 0; i < kTexts; i++) {
+			auto text = Child(panel, TextName(i).c_str());
 			if (text.IsDisplayObject())
 				SetText(a_root, text, layout.labels[i], s);
 		}
@@ -473,15 +652,18 @@ namespace
 	{
 		g_advanceFrame(a_root, a_nextFrame);
 
-		if (a_root != g_hudRoot.load())
-			return;
+		for (int hud = 0; hud < kHuds; hud++) {
+			if (a_root != g_hudRoots[hud].load())
+				continue;
 
-		static Clock::time_point next{};
-		const auto               now = Clock::now();
-		if (now < next)
+			static Clock::time_point next[kHuds]{};
+			const auto               now = Clock::now();
+			if (now < next[hud])
+				return;
+			next[hud] = now + kInterval;
+			Draw(a_root, static_cast<Hud>(hud));
 			return;
-		next = now + kInterval;
-		Draw(a_root);
+		}
 	}
 }
 
