@@ -57,11 +57,32 @@ It only displays: it changes no food, status or game rule, and saves nothing in 
 
 Install the [latest release](https://github.com/atgrau/SF-EssentialsHUD/releases/latest) with a mod manager, or copy its `SFSE` folder into the game's `Data` folder. Start the game through SFSE.
 
-To uninstall it, remove `EssentialsHUD.dll` and `EssentialsHUD.ini` from `Data\SFSE\Plugins`.
+To uninstall it, remove `EssentialsHUD.dll` and the `EssentialsHUD` `.ini` files from `Data\SFSE\Plugins`, and the `essentialshud.json` files from `Data\SFSE\Plugins\OSF\Settings`.
 
 ## Settings
 
-Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two seconds after saving it, with the game open.
+There are two ways to change them. In both, your settings survive the updates of the mod.
+
+### With a menu, in the game
+
+1. Install [OSF Settings](https://www.nexusmods.com/starfield/mods/18326). It is optional.
+2. Press F10 in the game and choose Essentials HUD.
+
+![The menu of Essentials HUD in OSF Settings](docs/img/menu.jpg)
+
+Every option is there, in English, Spanish, French, German and Italian. The first time, the menu takes the values of your `.ini` files. From then on only the menu is used, and it keeps your settings in `Documents\My Games\Starfield\OSF\Settings\essentialshud.json`.
+
+### With a file, without OSF Settings
+
+1. Create `EssentialsHUD_custom.ini` in `Data\SFSE\Plugins`, next to `EssentialsHUD.ini`.
+2. Write in it only the lines you want to change, for example:
+
+```ini
+fX = 100
+bShowSuit = 0
+```
+
+It goes before `EssentialsHUD.ini`, which has every option with its default value. You can change that one too, but each update replaces it. Changes are applied about two seconds after saving the file, with the game open.
 
 | Setting | Default | |
 |---|---|---|
@@ -114,7 +135,7 @@ If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\Essent
 
 ## Building from source
 
-Requires Git and Visual Studio with the C++ desktop tools. Run `build.cmd`. The first time it downloads [CommonLibSF](https://github.com/libxse/commonlibsf) and [spdlog](https://github.com/gabime/spdlog) and compiles them.
+Requires Git and Visual Studio with the C++ desktop tools. Run `build.cmd`. The first time it downloads [CommonLibSF](https://github.com/libxse/commonlibsf) and [spdlog](https://github.com/gabime/spdlog) and compiles them, and the header of [OSF Settings](https://github.com/ozooma10/osf-settings). Its menu is in `osf/`.
 
 ## License
 

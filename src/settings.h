@@ -68,8 +68,67 @@ struct Settings
 	std::uint32_t red = 0xFC6270;
 };
 
+// Every option, once: the .ini and the menu of OSF Settings (osf/schemas) use the same names
+template <class Visit>
+void ForEachSetting(Settings& a_settings, Visit&& a_visit)
+{
+	a_visit("bEnabled", a_settings.enabled);
+	a_visit("iStyle", a_settings.style, kBasic, kScreen);
+	a_visit("fLinesOpacity", a_settings.linesOpacity, 0, 100);
+	a_visit("fInterference", a_settings.interference, 0, 100);
+	a_visit("fX", a_settings.x, -2000, 4000);
+	a_visit("fY", a_settings.y, -2000, 4000);
+	a_visit("fScale", a_settings.scale, 0.25, 5);
+	a_visit("fWidth", a_settings.width, 40, 1900);
+	a_visit("fRestBarHeight", a_settings.restBarHeight, 1, 100);
+	a_visit("fBarHeight", a_settings.barHeight, 1, 100);
+	a_visit("fIconSize", a_settings.iconSize, 6, 200);
+	a_visit("bShowRest", a_settings.showRest);
+	a_visit("bShowContraband", a_settings.showContraband);
+	a_visit("fContrabandSize", a_settings.contrabandSize, 6, 200);
+	a_visit("bShowWeight", a_settings.showWeight);
+	a_visit("fShowWeightAbove", a_settings.showWeightAbove, 0, 1000);
+	a_visit("fWeightOrangeAbove", a_settings.weightOrangeAbove, 0, 1000);
+	a_visit("fWeightRedAbove", a_settings.weightRedAbove, 0, 1000);
+	a_visit("bShowSuit", a_settings.showSuit);
+	a_visit("fShowSuitBelow", a_settings.showSuitBelow, 0, 100);
+	a_visit("bShowLocalTime", a_settings.showLocalTime);
+	a_visit("bShowUniversalTime", a_settings.showUniversalTime);
+	a_visit("b24HourClock", a_settings.clock24);
+	a_visit("bShowAid", a_settings.showAid);
+	a_visit("fMaxAid", a_settings.maxAid, 1, 8);
+	a_visit("bShowAddiction", a_settings.showAddiction);
+	a_visit("fTextSize", a_settings.textSize, 6, 100);
+	a_visit("bShowTime", a_settings.showTime);
+	a_visit("bShowIcons", a_settings.showIcons);
+	a_visit("bShowEmpty", a_settings.showEmpty);
+	a_visit("bShowInVehicle", a_settings.showInVehicle);
+	a_visit("bShowInShip", a_settings.showInShip);
+	a_visit("fShipX", a_settings.shipX, -2000, 4000);
+	a_visit("fShipY", a_settings.shipY, -2000, 4000);
+	a_visit("fShowBelowMinutes", a_settings.showBelowMinutes, 0, 1000);
+	a_visit("fOpacity", a_settings.opacity, 0, 100);
+	a_visit("fBackgroundOpacity", a_settings.backgroundOpacity, 0, 100);
+	a_visit("fCurve", a_settings.curve, -100, 100);
+	a_visit("fOrangeBelow", a_settings.orangeBelow, 0, 100);
+	a_visit("fRedBelow", a_settings.redBelow, 0, 100);
+	a_visit("sGreen", a_settings.green);
+	a_visit("sOrange", a_settings.orange);
+	a_visit("sRed", a_settings.red);
+}
+
+// Six hexadecimal digits, with or without #; anything else changes nothing
+void ParseColor(std::string a_text, std::uint32_t& a_out);
+
+// The mod in OSF Settings, an optional mod with a menu in the game
+inline constexpr const char* kMenuId = "essentialshud";
+
+// Whether that menu has saved something for this mod already
+bool HasMenuValues();
+
 // Folder this DLL is in
 std::filesystem::path PluginFolder();
 
-// Missing file, missing keys and bad values fall back to the defaults
-Settings LoadSettings(const std::filesystem::path& a_file);
+// Missing files, missing keys and bad values fall back to the defaults. What a_custom has goes
+// before a_file: it is the player's own file, which no update of the mod replaces
+Settings LoadSettings(const std::filesystem::path& a_file, const std::filesystem::path& a_custom = {});

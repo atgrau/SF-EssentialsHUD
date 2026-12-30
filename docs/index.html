@@ -118,7 +118,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
   <figure class="photo"><img src="img/mercury.jpg" width="1518" height="1174" alt="Essentials HUD"><figcaption data-i18n="foot1">On foot, on Mercury</figcaption></figure>
   <div class="lead"><p class="big" data-i18n="big">Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.</p></div>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.1</a>
+    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.2</a>
     <a class="btn ghost" href="https://www.nexusmods.com/starfield/mods/19347">Nexus Mods</a>
     <a class="btn ghost" href="https://github.com/atgrau/SF-EssentialsHUD" data-i18n="gh">Source on GitHub</a>
   </div>
@@ -174,7 +174,9 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <div class="card"><h4 data-i18n="s.1.0">Position and size</h4><p data-i18n="s.1.1">One position on foot and another in the ship. Scale, lengths, icons and text can be changed.</p></div>
     <div class="card"><h4 data-i18n="s.2.0">Colors and limits</h4><p data-i18n="s.2.1">Choose the colors and when they change, or show something only when it matters.</p></div>
   </div>
-  <p class="note" data-i18n="note2">Changes are applied about two seconds after saving the file.</p>
+  <p class="note" data-i18n="menu">With OSF Settings, which is optional, every option is in a menu in the game: press F10.</p>
+  <figure class="photo" style="margin-top:14px"><img src="img/menu.jpg" loading="lazy" width="1600" height="900" alt="Essentials HUD, OSF Settings"></figure>
+  <p class="note" data-i18n="note2">Without it, write only the lines you want to change in <code>EssentialsHUD_custom.ini</code>, next to <code>EssentialsHUD.ini</code>. They are applied about two seconds after saving. In both ways, updates keep your settings.</p>
   <div class="tablewrap"><table class="opts">
     <tr><th data-i18n="oh0">Option</th><th data-i18n="oh1">Default</th><th data-i18n="oh2">What it does</th></tr>
     <tr><td><code>bEnabled</code></td><td>1</td><td data-i18n="o0">0 turns the mod off</td></tr>
@@ -230,7 +232,7 @@ const I18N = {
   "set": "Settings",
   "tech": "Technical",
   "big": "Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.",
-  "dl": "Download 1.1",
+  "dl": "Download 1.2",
   "gh": "Source on GitHub",
   "foot1": "On foot, on Mercury",
   "visor": "Visor",
@@ -272,7 +274,8 @@ const I18N = {
   "s.1.1": "One position on foot and another in the ship. Scale, lengths, icons and text can be changed.",
   "s.2.0": "Colors and limits",
   "s.2.1": "Choose the colors and when they change, or show something only when it matters.",
-  "note2": "Changes are applied about two seconds after saving the file.",
+  "menu": "With OSF Settings, which is optional, every option is in a menu in the game: press F10.",
+  "note2": "Without it, write only the lines you want to change in <code>EssentialsHUD_custom.ini</code>, next to <code>EssentialsHUD.ini</code>. They are applied about two seconds after saving. In both ways, updates keep your settings.",
   "t3": "How it is built",
   "k.0.0": "An SFSE plugin",
   "k.0.1": "Written in C++ with CommonLibSF. It replaces no interface file, so it works with HUD mods such as StarUI HUD.",
@@ -319,7 +322,7 @@ const I18N = {
   "set": "Ajustes",
   "tech": "Técnico",
   "big": "Sabe cuándo comer, beber y dormir, y cuánto más puedes llevar, sin abrir ningún menú.",
-  "dl": "Descargar 1.1",
+  "dl": "Descargar 1.2",
   "gh": "Código en GitHub",
   "foot1": "A pie, en Mercurio",
   "visor": "Visor",
@@ -361,7 +364,8 @@ const I18N = {
   "s.1.1": "Una posición a pie y otra en la nave. Se pueden cambiar la escala, los largos, los iconos y el texto.",
   "s.2.0": "Colores y límites",
   "s.2.1": "Elige los colores y cuándo cambian, o muestra algo solo cuando importa.",
-  "note2": "Los cambios se aplican unos dos segundos después de guardar el archivo.",
+  "menu": "Con OSF Settings, que es opcional, todas las opciones están en un menú dentro del juego: pulsa F10.",
+  "note2": "Sin él, escribe solo las líneas que quieras cambiar en <code>EssentialsHUD_custom.ini</code>, junto a <code>EssentialsHUD.ini</code>. Se aplican unos dos segundos después de guardar. De las dos formas, al actualizar se conservan tus ajustes.",
   "t3": "Cómo está hecho",
   "k.0.0": "Un plugin de SFSE",
   "k.0.1": "Escrito en C++ con CommonLibSF. No sustituye ningún archivo de la interfaz, así que funciona con mods de HUD como StarUI HUD.",
@@ -408,7 +412,7 @@ const I18N = {
   "set": "Réglages",
   "tech": "Technique",
   "big": "Sachez quand manger, boire et dormir, et ce que vous pouvez encore porter, sans ouvrir de menu.",
-  "dl": "Télécharger 1.1",
+  "dl": "Télécharger 1.2",
   "gh": "Code sur GitHub",
   "foot1": "À pied, sur Mercure",
   "visor": "Visière",
@@ -450,7 +454,8 @@ const I18N = {
   "s.1.1": "Une position à pied et une autre dans le vaisseau. Échelle, longueurs, icônes et texte sont réglables.",
   "s.2.0": "Couleurs et seuils",
   "s.2.1": "Choisissez les couleurs et quand elles changent, ou n’affichez un élément que lorsqu’il compte.",
-  "note2": "Les changements s’appliquent environ deux secondes après l’enregistrement du fichier.",
+  "menu": "Avec OSF Settings, facultatif, toutes les options sont dans un menu en jeu : appuyez sur F10.",
+  "note2": "Sans lui, écrivez seulement les lignes à changer dans <code>EssentialsHUD_custom.ini</code>, à côté de <code>EssentialsHUD.ini</code>. Elles s’appliquent environ deux secondes après l’enregistrement. Dans les deux cas, les mises à jour conservent vos réglages.",
   "t3": "Comment c’est fait",
   "k.0.0": "Un plugin SFSE",
   "k.0.1": "Écrit en C++ avec CommonLibSF. Il ne remplace aucun fichier d’interface et fonctionne donc avec des mods de HUD comme StarUI HUD.",
@@ -497,7 +502,7 @@ const I18N = {
   "set": "Einstellungen",
   "tech": "Technik",
   "big": "Wisse, wann du essen, trinken und schlafen solltest und wie viel du noch tragen kannst, ohne ein Menü zu öffnen.",
-  "dl": "1.1 herunterladen",
+  "dl": "1.2 herunterladen",
   "gh": "Quellcode auf GitHub",
   "foot1": "Zu Fuß, auf dem Merkur",
   "visor": "Visier",
@@ -539,7 +544,8 @@ const I18N = {
   "s.1.1": "Eine Position zu Fuß und eine im Schiff. Skalierung, Längen, Symbole und Text sind einstellbar.",
   "s.2.0": "Farben und Grenzen",
   "s.2.1": "Wähle die Farben und wann sie wechseln, oder zeige etwas nur an, wenn es wichtig ist.",
-  "note2": "Änderungen gelten etwa zwei Sekunden nach dem Speichern der Datei.",
+  "menu": "Mit OSF Settings, das optional ist, findest du alle Optionen in einem Menü im Spiel: Drücke F10.",
+  "note2": "Ohne OSF Settings schreibst du nur die Zeilen, die du ändern willst, in <code>EssentialsHUD_custom.ini</code> neben <code>EssentialsHUD.ini</code>. Sie gelten etwa zwei Sekunden nach dem Speichern. In beiden Fällen bleiben deine Einstellungen bei Updates erhalten.",
   "t3": "So ist es gebaut",
   "k.0.0": "Ein SFSE-Plugin",
   "k.0.1": "In C++ mit CommonLibSF geschrieben. Es ersetzt keine Interface-Datei und funktioniert daher mit HUD-Mods wie StarUI HUD.",
@@ -586,7 +592,7 @@ const I18N = {
   "set": "Impostazioni",
   "tech": "Tecnica",
   "big": "Sai quando mangiare, bere e dormire, e quanto puoi ancora portare, senza aprire alcun menu.",
-  "dl": "Scarica 1.1",
+  "dl": "Scarica 1.2",
   "gh": "Codice su GitHub",
   "foot1": "A piedi, su Mercurio",
   "visor": "Visiera",
@@ -628,7 +634,8 @@ const I18N = {
   "s.1.1": "Una posizione a piedi e un’altra nella nave. Scala, lunghezze, icone e testo sono regolabili.",
   "s.2.0": "Colori e limiti",
   "s.2.1": "Scegli i colori e quando cambiano, o mostra qualcosa solo quando conta.",
-  "note2": "Le modifiche si applicano circa due secondi dopo aver salvato il file.",
+  "menu": "Con OSF Settings, facoltativo, tutte le opzioni sono in un menu nel gioco: premi F10.",
+  "note2": "Senza, scrivi solo le righe da cambiare in <code>EssentialsHUD_custom.ini</code>, accanto a <code>EssentialsHUD.ini</code>. Si applicano circa due secondi dopo il salvataggio. In entrambi i casi, gli aggiornamenti conservano le tue impostazioni.",
   "t3": "Come è fatto",
   "k.0.0": "Un plugin SFSE",
   "k.0.1": "Scritto in C++ con CommonLibSF. Non sostituisce alcun file dell’interfaccia, quindi funziona con mod per l’HUD come StarUI HUD.",

@@ -1,0 +1,400 @@
+{
+	"$schema": "https://raw.githubusercontent.com/ozooma10/osf-settings/main/sdk/osf-settings.schema.json",
+	"schemaVersion": 1,
+	"title": "Essentials HUD",
+	"description": "Time, food, drink, rest, aid effects, weight and more, on your HUD.",
+	"version": "1.2.0",
+	"nexusModId": 19347,
+	"groups": {
+		"General": [
+			{
+				"key": "bEnabled",
+				"type": "bool",
+				"label": "Show the HUD",
+				"default": true
+			},
+			{
+				"key": "bShowInShip",
+				"type": "bool",
+				"label": "Show in the ship",
+				"default": true
+			},
+			{
+				"key": "bShowInVehicle",
+				"type": "bool",
+				"label": "Show in vehicles",
+				"default": true
+			}
+		],
+		"Design": [
+			{
+				"key": "iStyle",
+				"type": "enum",
+				"label": "Design",
+				"hint": "Basic is flat, visor is curved, and screen is a curved digital display.",
+				"default": "3",
+				"options": {
+					"1": "Basic",
+					"2": "Visor",
+					"3": "Screen"
+				}
+			},
+			{
+				"key": "fInterference",
+				"type": "float",
+				"label": "Interference",
+				"default": 50,
+				"min": 0,
+				"max": 100,
+				"step": 5,
+				"visibleWhen": {
+					"iStyle": "3"
+				}
+			},
+			{
+				"key": "fLinesOpacity",
+				"type": "float",
+				"label": "Screen lines",
+				"default": 22,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"visibleWhen": {
+					"iStyle": "3"
+				}
+			},
+			{
+				"key": "fCurve",
+				"type": "float",
+				"label": "Curve",
+				"hint": "For visor and screen. 0 is flat; below 0 is for the right side of the screen.",
+				"default": 50,
+				"min": -100,
+				"max": 100,
+				"step": 5
+			},
+			{
+				"key": "fOpacity",
+				"type": "float",
+				"label": "Opacity",
+				"default": 100,
+				"min": 0,
+				"max": 100,
+				"step": 5
+			},
+			{
+				"key": "fBackgroundOpacity",
+				"type": "float",
+				"label": "Background opacity",
+				"default": 40,
+				"min": 0,
+				"max": 100,
+				"step": 5
+			}
+		],
+		"Position and size": [
+			{
+				"key": "fX",
+				"type": "float",
+				"label": "On foot: horizontal",
+				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"default": 68,
+				"min": 0,
+				"max": 1920,
+				"step": 1
+			},
+			{
+				"key": "fY",
+				"type": "float",
+				"label": "On foot: vertical",
+				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"default": 770,
+				"min": 0,
+				"max": 1080,
+				"step": 1
+			},
+			{
+				"key": "fShipX",
+				"type": "float",
+				"label": "In the ship: horizontal",
+				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"default": 101,
+				"min": 0,
+				"max": 1920,
+				"step": 1,
+				"visibleWhen": {
+					"bShowInShip": true
+				}
+			},
+			{
+				"key": "fShipY",
+				"type": "float",
+				"label": "In the ship: vertical",
+				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"default": 740,
+				"min": 0,
+				"max": 1080,
+				"step": 1,
+				"visibleWhen": {
+					"bShowInShip": true
+				}
+			},
+			{
+				"key": "fScale",
+				"type": "float",
+				"label": "Size of everything",
+				"default": 0.85,
+				"min": 0.25,
+				"max": 3,
+				"step": 0.05
+			},
+			{
+				"key": "fWidth",
+				"type": "float",
+				"label": "Width",
+				"default": 300,
+				"min": 40,
+				"max": 1000,
+				"step": 10
+			},
+			{
+				"key": "fRestBarHeight",
+				"type": "float",
+				"label": "Rest bar thickness",
+				"default": 8,
+				"min": 1,
+				"max": 40,
+				"step": 1
+			},
+			{
+				"key": "fBarHeight",
+				"type": "float",
+				"label": "Thickness of the other bars",
+				"default": 4,
+				"min": 1,
+				"max": 40,
+				"step": 1
+			},
+			{
+				"key": "bShowTime",
+				"type": "bool",
+				"label": "Times and numbers",
+				"default": true
+			},
+			{
+				"key": "fTextSize",
+				"type": "float",
+				"label": "Text size",
+				"default": 16,
+				"min": 6,
+				"max": 60,
+				"step": 1
+			},
+			{
+				"key": "bShowIcons",
+				"type": "bool",
+				"label": "Icons",
+				"default": true
+			},
+			{
+				"key": "fIconSize",
+				"type": "float",
+				"label": "Icon size",
+				"default": 24,
+				"min": 6,
+				"max": 80,
+				"step": 1,
+				"visibleWhen": {
+					"bShowIcons": true
+				}
+			}
+		],
+		"Food, drink and rest": [
+			{
+				"key": "bShowRest",
+				"type": "bool",
+				"label": "Rest",
+				"default": true
+			},
+			{
+				"key": "bShowEmpty",
+				"type": "bool",
+				"label": "Show empty bars",
+				"hint": "With no status, show its bar empty and its icon in red.",
+				"default": true
+			},
+			{
+				"key": "fShowBelowMinutes",
+				"type": "float",
+				"label": "Show only below (minutes)",
+				"hint": "0 = always",
+				"default": 0,
+				"min": 0,
+				"max": 120,
+				"step": 1
+			}
+		],
+		"Other indicators": [
+			{
+				"key": "bShowWeight",
+				"type": "bool",
+				"label": "Weight and ship cargo",
+				"default": true
+			},
+			{
+				"key": "fShowWeightAbove",
+				"type": "float",
+				"label": "Show weight from (%)",
+				"hint": "0 = always",
+				"default": 0,
+				"min": 0,
+				"max": 200,
+				"step": 5,
+				"visibleWhen": {
+					"bShowWeight": true
+				}
+			},
+			{
+				"key": "bShowSuit",
+				"type": "bool",
+				"label": "Suit protection",
+				"default": true
+			},
+			{
+				"key": "fShowSuitBelow",
+				"type": "float",
+				"label": "Show suit up to (%)",
+				"hint": "100 = always, 99 = only when it is not full",
+				"default": 100,
+				"min": 0,
+				"max": 100,
+				"step": 1,
+				"visibleWhen": {
+					"bShowSuit": true
+				}
+			},
+			{
+				"key": "bShowAid",
+				"type": "bool",
+				"label": "Aid effects",
+				"default": true
+			},
+			{
+				"key": "fMaxAid",
+				"type": "float",
+				"label": "Most aid lines",
+				"default": 4,
+				"min": 1,
+				"max": 8,
+				"step": 1,
+				"visibleWhen": {
+					"bShowAid": true
+				}
+			},
+			{
+				"key": "bShowAddiction",
+				"type": "bool",
+				"label": "Addiction",
+				"default": true
+			},
+			{
+				"key": "bShowContraband",
+				"type": "bool",
+				"label": "Contraband",
+				"default": true
+			},
+			{
+				"key": "fContrabandSize",
+				"type": "float",
+				"label": "Contraband icon size",
+				"default": 22,
+				"min": 6,
+				"max": 80,
+				"step": 1,
+				"visibleWhen": {
+					"bShowContraband": true
+				}
+			},
+			{
+				"key": "bShowLocalTime",
+				"type": "bool",
+				"label": "Local time",
+				"default": true
+			},
+			{
+				"key": "bShowUniversalTime",
+				"type": "bool",
+				"label": "Universal time (UT)",
+				"default": true
+			},
+			{
+				"key": "b24HourClock",
+				"type": "bool",
+				"label": "24-hour clock",
+				"default": true
+			}
+		],
+		"Colors": [
+			{
+				"key": "fOrangeBelow",
+				"type": "float",
+				"label": "Orange below (%)",
+				"default": 50,
+				"min": 0,
+				"max": 100,
+				"step": 5
+			},
+			{
+				"key": "fRedBelow",
+				"type": "float",
+				"label": "Red below (%)",
+				"default": 20,
+				"min": 0,
+				"max": 100,
+				"step": 5
+			},
+			{
+				"key": "fWeightOrangeAbove",
+				"type": "float",
+				"label": "Weight: orange above (%)",
+				"default": 85,
+				"min": 0,
+				"max": 200,
+				"step": 5
+			},
+			{
+				"key": "fWeightRedAbove",
+				"type": "float",
+				"label": "Weight: red above (%)",
+				"default": 100,
+				"min": 0,
+				"max": 200,
+				"step": 5
+			},
+			{
+				"key": "sGreen",
+				"type": "string",
+				"label": "Green",
+				"hint": "Six digits, as in web colors: RRGGBB.",
+				"default": "48FF95",
+				"maxLength": 7
+			},
+			{
+				"key": "sOrange",
+				"type": "string",
+				"label": "Orange",
+				"hint": "Six digits, as in web colors: RRGGBB.",
+				"default": "FFB347",
+				"maxLength": 7
+			},
+			{
+				"key": "sRed",
+				"type": "string",
+				"label": "Red",
+				"hint": "Six digits, as in web colors: RRGGBB.",
+				"default": "FC6270",
+				"maxLength": 7
+			}
+		]
+	}
+}

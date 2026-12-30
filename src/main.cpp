@@ -28,6 +28,8 @@
 
 #include <RE/S/ScaleformGFxASMovieRootBase.h>  // needs UI.h before it
 
+#include <OSFSettings.h>
+
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -36,7 +38,7 @@
 
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
-	v.PluginVersion({ 1, 1, 0, 0 });
+	v.PluginVersion({ 1, 2, 0, 0 });
 	v.PluginName("EssentialsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
@@ -293,11 +295,93 @@ namespace
 			REX::INFO("{}; weight {:.1f}, local time {:.2f}, UT {:.2f}", text, a_state.load.current, a_state.localHour, a_state.universalHour);
 	}
 
-	// The .ini is read again when it changes, so it can be adjusted with the game open
+	// ------------------------------------------- the menu in the game, if OSF Settings is installed
+
+	using MenuStatus = OSFSettings::API::Status;
+	OSFSettings::API::Client g_menu;
+	std::atomic<bool>        g_menuChanged = true;
+
+	void OnMenuChanged(const char*, const char*, void*) noexcept
+	{
+		g_menuChanged = true;
+	}
+
+	struct MenuReader
+	{
+		int failed = 0;
+
+		void operator()(const char* a_key, bool& a_out) { Check(g_menu.GetBool(kMenuId, a_key, &a_out)); }
+		void operator()(const char* a_key, double& a_out, double, double) { Check(g_menu.GetFloat(kMenuId, a_key, &a_out)); }
+		void operator()(const char* a_key, int& a_out, int a_min, int a_max)
+		{
+			std::string text;
+			Check(g_menu.GetEnum(kMenuId, a_key, text));
+			for (int value = a_min; value <= a_max; value++)
+				if (text == std::to_string(value))
+					a_out = value;
+		}
+		void operator()(const char* a_key, std::uint32_t& a_out)
+		{
+			std::string text;
+			Check(g_menu.GetString(kMenuId, a_key, text));
+			ParseColor(text, a_out);
+		}
+		void Check(MenuStatus a_status) { failed += a_status != MenuStatus::Ok; }
+	};
+
+	struct MenuWriter
+	{
+		void operator()(const char* a_key, bool& a_value) { Check(a_key, g_menu.SetBool(kMenuId, a_key, a_value)); }
+		void operator()(const char* a_key, double& a_value, double, double) { Check(a_key, g_menu.SetFloat(kMenuId, a_key, a_value)); }
+		void operator()(const char* a_key, int& a_value, int, int) { Check(a_key, g_menu.SetEnum(kMenuId, a_key, std::to_string(a_value).c_str())); }
+		void operator()(const char* a_key, std::uint32_t& a_value) { Check(a_key, g_menu.SetString(kMenuId, a_key, std::format("{:06X}", a_value))); }
+		void Check(const char* a_key, MenuStatus a_status)
+		{
+			if (a_status != MenuStatus::Ok)
+				REX::WARN("{} could not be copied from the .ini to the menu", a_key);
+		}
+	};
+
+	std::filesystem::path IniPath() { return PluginFolder() / "EssentialsHUD.ini"; }
+	std::filesystem::path CustomIniPath() { return PluginFolder() / "EssentialsHUD_custom.ini"; }
+
+	bool ConnectMenu()
+	{
+		bool enabled = false;
+		if (!g_menu.Init() || !g_menu.IsReady() || g_menu.GetBool(kMenuId, "bEnabled", &enabled) != MenuStatus::Ok) {
+			REX::INFO("Settings from the .ini: no menu of OSF Settings");
+			return false;
+		}
+		static OSFSettings::API::Subscription subscription{};
+		if (g_menu.Subscribe(kMenuId, OnMenuChanged, nullptr, &subscription) != MenuStatus::Ok) {
+			REX::WARN("Settings from the .ini: OSF Settings does not tell the changes");
+			return false;
+		}
+		// The first time, start with what the player had in the .ini
+		if (!HasMenuValues()) {
+			auto settings = LoadSettings(IniPath(), CustomIniPath());
+			ForEachSetting(settings, MenuWriter{});
+			REX::INFO("Settings copied from the .ini to the menu");
+		}
+		REX::INFO("Settings from the menu of OSF Settings");
+		return true;
+	}
+
+	// The menu when there is one. If not, the two .ini, which are read again when they change. All
+	// can be adjusted with the game open
 	bool ReloadSettings(Settings& a_settings)
 	{
-		static const auto                      path = PluginFolder() / "EssentialsHUD.ini";
-		static std::filesystem::file_time_type lastWrite{};
+		static const auto menu = ConnectMenu();
+		if (menu) {
+			if (!g_menuChanged.exchange(false))
+				return false;
+			MenuReader reader;
+			ForEachSetting(a_settings, reader);
+			REX::INFO("Settings read from the menu: position {}, {}; scale {}; {} failed", a_settings.x, a_settings.y, a_settings.scale, reader.failed);
+			return true;
+		}
+
+		static std::filesystem::file_time_type lastWrites[2]{};
 		static Clock::time_point               nextCheck{};
 		static bool                            loaded = false;
 
@@ -306,19 +390,24 @@ namespace
 			return false;
 		nextCheck = now + std::chrono::seconds(2);
 
-		std::error_code error;
-		auto            write = std::filesystem::last_write_time(path, error);
-		if (error)
-			write = {};
-		if (loaded && write == lastWrite)
+		// A missing file has no time; the custom one can come and go
+		std::filesystem::file_time_type writes[2]{};
+		const std::filesystem::path     paths[2]{ IniPath(), CustomIniPath() };
+		for (int i = 0; i < 2; i++) {
+			std::error_code error;
+			writes[i] = std::filesystem::last_write_time(paths[i], error);
+			if (error)
+				writes[i] = {};
+		}
+		if (loaded && std::ranges::equal(writes, lastWrites))
 			return false;
 
-		if (error)
+		if (writes[0] == std::filesystem::file_time_type{})
 			REX::WARN("EssentialsHUD.ini not found: using the defaults");
 		loaded = true;
-		lastWrite = write;
-		a_settings = LoadSettings(path);
-		REX::INFO("Settings loaded: position {}, {}; scale {}", a_settings.x, a_settings.y, a_settings.scale);
+		std::ranges::copy(writes, lastWrites);
+		a_settings = LoadSettings(paths[0], paths[1]);
+		REX::INFO("Settings loaded{}: position {}, {}; scale {}", writes[1] == std::filesystem::file_time_type{} ? "" : ", with EssentialsHUD_custom.ini", a_settings.x, a_settings.y, a_settings.scale);
 		return true;
 	}
 

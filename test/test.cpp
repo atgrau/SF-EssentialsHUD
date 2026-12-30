@@ -52,6 +52,47 @@ int main(int argc, char** argv)
 		Check(TimerLayout(s, { { 301, 900 }, {}, {} }).rects.empty(), "hidden above fShowBelowMinutes");
 		Check(!TimerLayout(s, { { 300, 900 }, {}, {} }).rects.empty(), "shown below fShowBelowMinutes");
 	}
+	{
+		// The menu of OSF Settings has every option, with the same defaults
+		std::ifstream file("osf/schemas/essentialshud.json");
+		std::string   menu(std::istreambuf_iterator<char>(file), {});
+		std::erase(menu, '\r');
+		auto       s = defaults;
+		int        count = 0;
+		bool       same = true;
+		const auto check = [&](const char* a_key, const std::string& a_default) {
+			const auto start = menu.find(std::format("\"key\": \"{}\"", a_key));
+			const auto end = menu.find("\"key\"", start + 1);
+			const auto entry = start == std::string::npos ? "" : menu.substr(start, end - start);
+			const auto value = std::format("\"default\": {}", a_default);
+			const auto ok = entry.contains(value + ",") || entry.contains(value + "\n");
+			if (!ok)
+				std::cout << "      " << a_key << " is not in the menu with " << a_default << '\n';
+			same = same && ok;
+			count++;
+		};
+		ForEachSetting(s, [&](const char* a_key, auto& a_value, auto...) {
+			using T = std::remove_reference_t<decltype(a_value)>;
+			if constexpr (std::is_same_v<T, std::uint32_t>)
+				check(a_key, std::format("\"{:06X}\"", a_value));
+			else if constexpr (std::is_same_v<T, int>)
+				check(a_key, std::format("\"{}\"", a_value));
+			else
+				check(a_key, std::format("{}", a_value));
+		});
+		std::size_t keys = 0;
+		for (auto at = menu.find("\"key\""); at != std::string::npos; at = menu.find("\"key\"", at + 1))
+			keys++;
+		Check(same && count == 43 && keys == 43, "the menu has the same options and defaults");
+	}
+	{
+		std::ofstream(out / "t.ini") << "fX = 100\nfY = 200\n";
+		std::ofstream(out / "custom.ini") << "\xEF\xBB\xBF" << "fx = 300\nfScale = abc\n";
+		const auto s = LoadSettings(out / "t.ini", out / "custom.ini");
+		Check(s.x == 300 && s.y == 200 && s.scale == defaults.scale, "the custom .ini goes first, and only for what it has");
+		Check(LoadSettings(out / "t.ini", out / "missing.ini").x == 100, "without a custom .ini, the normal one");
+		Check(LoadSettings(out / "missing.ini", out / "custom.ini").x == 300, "only a custom .ini");
+	}
 	Check(FormatTime(3600) == "60:00" && FormatTime(0.2f) == "0:01" && FormatTime(754.5f) == "12:35" && FormatTime(7200) == "120:00", "times");
 	Check(TimerLayout(d, { {}, {}, {} }).rects.empty(), "nothing without statuses");
 	Check(FillColor(TimerLayout(d, { {}, { 500, 900 }, {} })) == d.green, "green");
