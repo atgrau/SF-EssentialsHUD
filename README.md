@@ -49,7 +49,7 @@ It only displays: it changes no food, status or game rule, and saves nothing in 
 
 ## Requirements
 
-- Starfield 1.16.244 on Steam. On any other version the plugin does nothing, until it is updated.
+- Starfield on Steam. After a game update the plugin does nothing until it is updated too.
 - [SFSE](https://www.nexusmods.com/starfield/mods/106)
 - [Address Library for SFSE Plugins](https://www.nexusmods.com/starfield/mods/3256)
 
@@ -129,7 +129,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 - `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, aid items and addiction), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
 - `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed. The interference of the screen design is a separate, small drawing on top.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
-- The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.
+- The effect layout and the weight functions are not in CommonLibSF and are checked for one version of the game. That is why the plugin stays inactive on any other.
 
 If something fails, the log is in `Documents\My Games\Starfield\SFSE\Logs\EssentialsHUD.log`.
 
