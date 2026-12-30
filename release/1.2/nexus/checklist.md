@@ -18,6 +18,8 @@
 ## 2. Nexus
 
 - **Version:** `1.2` · **Archivo:** `release/1.2/SF_EssentialsHUD_1.2.zip`
+- **Brief overview** (máx. 350 caracteres):
+  > Local time and UT, food, drink and rest left, aid effects, addiction, weight, suit protection and contraband, above your watch. In your ship, its cargo too. Every option can be changed in the game, with a menu (OSF Settings, optional) or a file. Replaces no HUD file: works with StarUI HUD. Needs SFSE and Address Library.
 - **Detailed description:** pega `description.bbcode` entero.
 - **Images:** añade `images/6_menu.png` a la galería. La de la descripción sale de la web: súbela antes (paso 1).
 - **Requirements:** añade OSF Settings (mod 18326) con la nota `Optional: in-game menu`.
