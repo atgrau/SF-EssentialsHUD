@@ -107,6 +107,7 @@ Settings LoadSettings(const std::filesystem::path& a_file)
 	Read(values, "b24HourClock", s.clock24);
 	Read(values, "bShowAid", s.showAid);
 	Read(values, "fMaxAid", s.maxAid, 1, 8);
+	Read(values, "bShowAddiction", s.showAddiction);
 	Read(values, "fTextSize", s.textSize, 6, 100);
 	Read(values, "bShowTime", s.showTime);
 	Read(values, "bShowIcons", s.showIcons);

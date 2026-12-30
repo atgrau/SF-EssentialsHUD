@@ -118,7 +118,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
   <figure class="photo"><img src="img/mercury.jpg" width="1518" height="1174" alt="Essentials HUD"><figcaption data-i18n="foot1">On foot, on Mercury</figcaption></figure>
   <div class="lead"><p class="big" data-i18n="big">Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.</p></div>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.0</a>
+    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.1</a>
     <a class="btn ghost" href="https://www.nexusmods.com/starfield/mods/19347">Nexus Mods</a>
     <a class="btn ghost" href="https://github.com/atgrau/SF-EssentialsHUD" data-i18n="gh">Source on GitHub</a>
   </div>
@@ -150,11 +150,13 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <tr><td class="t3" data-i18n="r.0.0">Food, drink and rest</td><td data-i18n="r.0.1">Exact time left and a bar: green, orange below 50%, red below 20%</td></tr>
     <tr><td class="t3" data-i18n="r.1.0">Clock</td><td data-i18n="r.1.1">The local time of the planet and universal time (UT)</td></tr>
     <tr><td class="t3" data-i18n="r.2.0">Aid effects</td><td data-i18n="r.2.1">The medicines and chems that are working, with their time left</td></tr>
+    <tr><td class="t3" data-i18n="r.7.0">Addiction</td><td data-i18n="r.7.1">Only while you have one: red, or orange with the time left while a medicine suppresses it</td></tr>
     <tr><td class="t3" data-i18n="r.3.0">Weight</td><td data-i18n="r.3.1">What you carry and your maximum. Orange near the limit, red above it</td></tr>
     <tr><td class="t3" data-i18n="r.4.0">Ship cargo</td><td data-i18n="r.4.1">In your ship, the cargo and its capacity instead of your weight</td></tr>
     <tr><td class="t3" data-i18n="r.5.0">Suit protection</td><td data-i18n="r.5.1">What is left of it against the environment</td></tr>
     <tr><td class="t3" data-i18n="r.6.0">Contraband</td><td data-i18n="r.6.1">Only when you carry any, or your ship does while you fly it</td></tr>
   </table></div>
+  <figure class="photo" style="margin-top:20px"><img src="img/new.jpg" loading="lazy" width="1280" height="720" alt="New in 1.1: addiction, and rest with your partner"></figure>
   <p class="note" data-i18n="note1">Food and drink need the Sustenance option turned on in Gameplay Options. It only displays: no item, status or game rule is changed.</p>
 </section>
 
@@ -194,6 +196,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <tr><td><code>fWeightOrangeAbove</code><br><code>fWeightRedAbove</code></td><td>85<br>100</td><td data-i18n="o16">When the weight changes color, in % of the maximum</td></tr>
     <tr><td><code>bShowSuit</code><br><code>fShowSuitBelow</code></td><td>1<br>100</td><td data-i18n="o17">Spacesuit protection, and below what %; 100 = always, 99 = only when it is not full</td></tr>
     <tr><td><code>bShowAid</code><br><code>fMaxAid</code></td><td>1<br>4</td><td data-i18n="o18">Aid effects, and the most lines at once, up to 8</td></tr>
+    <tr><td><code>bShowAddiction</code></td><td>1</td><td data-i18n="o24">Addiction to chems</td></tr>
     <tr><td><code>bShowLocalTime</code><br><code>bShowUniversalTime</code></td><td>1<br>1</td><td data-i18n="o19">Local time and universal time</td></tr>
     <tr><td><code>b24HourClock</code></td><td>1</td><td data-i18n="o20">0 = 12-hour clock</td></tr>
     <tr><td><code>bShowContraband</code><br><code>fContrabandSize</code></td><td>1<br>22</td><td data-i18n="o21">Contraband icon, and its size</td></tr>
@@ -227,7 +230,7 @@ const I18N = {
   "set": "Settings",
   "tech": "Technical",
   "big": "Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.",
-  "dl": "Download 1.0",
+  "dl": "Download 1.1",
   "gh": "Source on GitHub",
   "foot1": "On foot, on Mercury",
   "visor": "Visor",
@@ -259,6 +262,8 @@ const I18N = {
   "r.5.1": "What is left of it against the environment",
   "r.6.0": "Contraband",
   "r.6.1": "Only when you carry any, or your ship does while you fly it",
+  "r.7.0": "Addiction",
+  "r.7.1": "Only while you have one: red, or orange with the time left while a medicine suppresses it",
   "note1": "Food and drink need the Sustenance option turned on in Gameplay Options. It only displays: no item, status or game rule is changed.",
   "t2": "Make it yours, with the game open",
   "s.0.0": "Every part, on or off",
@@ -304,7 +309,8 @@ const I18N = {
   "o20": "0 = 12-hour clock",
   "o21": "Contraband icon, and its size",
   "o22": "When the bars change color, in % of what is left",
-  "o23": "Colors"
+  "o23": "Colors",
+  "o24": "Addiction to chems"
  },
  "es": {
   "title": "Essentials HUD · Mod de Starfield",
@@ -313,7 +319,7 @@ const I18N = {
   "set": "Ajustes",
   "tech": "Técnico",
   "big": "Sabe cuándo comer, beber y dormir, y cuánto más puedes llevar, sin abrir ningún menú.",
-  "dl": "Descargar 1.0",
+  "dl": "Descargar 1.1",
   "gh": "Código en GitHub",
   "foot1": "A pie, en Mercurio",
   "visor": "Visor",
@@ -345,6 +351,8 @@ const I18N = {
   "r.5.1": "La que le queda frente al entorno",
   "r.6.0": "Contrabando",
   "r.6.1": "Solo cuando llevas algo ilegal, o lo lleva tu nave mientras la pilotas",
+  "r.7.0": "Adicción",
+  "r.7.1": "Solo mientras la tienes: roja, o naranja con el tiempo restante mientras una medicina la frena",
   "note1": "La comida y la bebida necesitan la opción de sustento activada en las opciones de juego. Solo muestra información: no cambia ningún objeto, estado ni regla del juego.",
   "t2": "A tu gusto y con el juego abierto",
   "s.0.0": "Cada parte, a elegir",
@@ -390,7 +398,8 @@ const I18N = {
   "o20": "0 = reloj de 12 horas",
   "o21": "Icono de contrabando y su tamaño",
   "o22": "Cuándo cambian de color las barras, en % de lo que queda",
-  "o23": "Colores"
+  "o23": "Colores",
+  "o24": "Adicción a las drogas"
  },
  "fr": {
   "title": "Essentials HUD · Mod pour Starfield",
@@ -399,7 +408,7 @@ const I18N = {
   "set": "Réglages",
   "tech": "Technique",
   "big": "Sachez quand manger, boire et dormir, et ce que vous pouvez encore porter, sans ouvrir de menu.",
-  "dl": "Télécharger 1.0",
+  "dl": "Télécharger 1.1",
   "gh": "Code sur GitHub",
   "foot1": "À pied, sur Mercure",
   "visor": "Visière",
@@ -431,6 +440,8 @@ const I18N = {
   "r.5.1": "Ce qu’il en reste face à l’environnement",
   "r.6.0": "Contrebande",
   "r.6.1": "Seulement si vous en portez, ou si votre vaisseau en transporte pendant que vous le pilotez",
+  "r.7.0": "Addiction",
+  "r.7.1": "Seulement si vous en avez une : rouge, ou orange avec le temps restant tant qu’un médicament la calme",
   "note1": "La nourriture et la boisson demandent l’option de subsistance activée dans les options de jeu. Le mod ne fait qu’afficher : aucun objet, état ni règle du jeu n’est modifié.",
   "t2": "À votre goût, jeu ouvert",
   "s.0.0": "Chaque élément au choix",
@@ -476,7 +487,8 @@ const I18N = {
   "o20": "0 = horloge sur 12 heures",
   "o21": "Icône de contrebande, et sa taille",
   "o22": "Quand les barres changent de couleur, en % restant",
-  "o23": "Couleurs"
+  "o23": "Couleurs",
+  "o24": "Addiction aux drogues"
  },
  "de": {
   "title": "Essentials HUD · Starfield-Mod",
@@ -485,7 +497,7 @@ const I18N = {
   "set": "Einstellungen",
   "tech": "Technik",
   "big": "Wisse, wann du essen, trinken und schlafen solltest und wie viel du noch tragen kannst, ohne ein Menü zu öffnen.",
-  "dl": "1.0 herunterladen",
+  "dl": "1.1 herunterladen",
   "gh": "Quellcode auf GitHub",
   "foot1": "Zu Fuß, auf dem Merkur",
   "visor": "Visier",
@@ -517,6 +529,8 @@ const I18N = {
   "r.5.1": "Was davon gegen die Umgebung übrig ist",
   "r.6.0": "Schmuggelware",
   "r.6.1": "Nur wenn du welche trägst oder dein Schiff welche geladen hat, während du es fliegst",
+  "r.7.0": "Sucht",
+  "r.7.1": "Nur solange du eine hast: rot, oder orange mit Restzeit, während ein Mittel sie unterdrückt",
   "note1": "Für Essen und Trinken muss die Option „Stärkung“ in den Gameplay-Optionen eingeschaltet sein. Die Mod zeigt nur an: Kein Gegenstand, Status oder Spielregel wird geändert.",
   "t2": "Nach deinem Geschmack, bei laufendem Spiel",
   "s.0.0": "Jeder Teil an oder aus",
@@ -562,7 +576,8 @@ const I18N = {
   "o20": "0 = 12-Stunden-Uhr",
   "o21": "Symbol für Schmuggelware, und seine Größe",
   "o22": "Wann die Balken die Farbe wechseln, in % des Rests",
-  "o23": "Farben"
+  "o23": "Farben",
+  "o24": "Drogensucht"
  },
  "it": {
   "title": "Essentials HUD · Mod per Starfield",
@@ -571,7 +586,7 @@ const I18N = {
   "set": "Impostazioni",
   "tech": "Tecnica",
   "big": "Sai quando mangiare, bere e dormire, e quanto puoi ancora portare, senza aprire alcun menu.",
-  "dl": "Scarica 1.0",
+  "dl": "Scarica 1.1",
   "gh": "Codice su GitHub",
   "foot1": "A piedi, su Mercurio",
   "visor": "Visiera",
@@ -603,6 +618,8 @@ const I18N = {
   "r.5.1": "Quanta ne resta contro l’ambiente",
   "r.6.0": "Contrabbando",
   "r.6.1": "Solo se ne porti, o se ne trasporta la tua nave mentre la piloti",
+  "r.7.0": "Dipendenza",
+  "r.7.1": "Solo finché ne hai una: rossa, o arancione con il tempo rimasto mentre una medicina la sopprime",
   "note1": "Cibo e bevande richiedono l’opzione di sostentamento attiva nelle opzioni di gioco. La mod mostra soltanto: nessun oggetto, stato o regola del gioco viene modificato.",
   "t2": "Come preferisci, a gioco aperto",
   "s.0.0": "Ogni parte a scelta",
@@ -648,7 +665,8 @@ const I18N = {
   "o20": "0 = orologio a 12 ore",
   "o21": "Icona del contrabbando, e la sua dimensione",
   "o22": "Quando le barre cambiano colore, in % di quanto resta",
-  "o23": "Colori"
+  "o23": "Colori",
+  "o24": "Dipendenza dalle droghe"
  }
 };
 function setLang(lang) {

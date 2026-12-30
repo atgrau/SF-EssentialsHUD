@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Essentials HUD: time, food, drink and rest left, aid effects, weight, spacesuit
+// Essentials HUD: time, food, drink and rest left, aid effects, addiction, weight, spacesuit
 // protection and contraband, on screen, on foot and in the ship.
 //
 // Two parts that only share a small snapshot:
@@ -18,6 +18,7 @@
 #include <RE/B/BGSInventoryList.h>
 #include <RE/B/BSLock.h>
 #include <RE/C/Calendar.h>
+#include <RE/E/EffectSetting.h>
 #include <RE/M/MagicItem.h>
 #include <RE/P/PlayerCamera.h>
 #include <RE/P/PlayerCharacter.h>
@@ -35,7 +36,7 @@
 
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
-	v.PluginVersion({ 1, 0, 0, 0 });
+	v.PluginVersion({ 1, 1, 0, 0 });
 	v.PluginName("EssentialsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
@@ -59,10 +60,13 @@ namespace
 	constexpr std::uint32_t kEffects[kKinds][3] = {
 		{ 0x2EE5C4, 0x2EE5BD, 0x2EE5EF },
 		{ 0x2EE992, 0x2EE995, 0x2EE994 },
-		{ 0x05C527, 0, 0 },  // WellRestedEffect
+		{ 0x05C527, 0x0F3C1C, 0 },  // WellRestedEffect; COM_EmotionalSecurityPerkEffect, in its place after sleeping with a partner
 	};
 
 	constexpr std::uint32_t kAidKeywords[] = { 0x0F4AE7, 0x2C1C7A };  // ObjectTypeChem, ObjectTypeAid
+	constexpr std::uint32_t kAddictionSpell = 0x268D35;     // Addiction_Stimulants, the only one in the game: it lasts until it is cured
+	constexpr std::uint32_t kAddictionKeyword = 0x1C9A6D;   // AddictionEffect, on the effects of any addiction
+	constexpr std::uint32_t kSuppressionEffect = 0x268D36;  // Chem_Addiction_CurbWithdrawal
 	constexpr std::uint32_t kContrabandKeyword = 0x2CD252;
 	constexpr std::uint32_t kSuitValue = 0x000313;  // ENV_Damage_Soak: full = protected, 0 = used up
 
@@ -131,6 +135,8 @@ namespace
 		std::vector<const RE::MagicItem*> spells;  // an item can have several effects
 		std::vector<std::pair<const RE::MagicItem*, float>> aids;
 
+		float suppressed = 0;
+
 		list->lock.LockRead();
 		for (std::uint32_t i = 0; i < list->size; i++) {
 			const auto* effect = list->data[i];
@@ -153,6 +159,14 @@ namespace
 				aid->second = std::max(aid->second, left);
 
 			const auto id = base->GetFormID();
+			if (id == kSuppressionEffect)
+				suppressed = std::max(suppressed, left);
+			if (spell && a_state.addiction.name.empty()) {
+				const auto* setting = base->As<RE::EffectSetting>();
+				if (spell->GetFormID() == kAddictionSpell || (setting && HasKeyword(*setting, { &kAddictionKeyword, 1 })))
+					if (const auto* name = spell->GetFullName(); name && *name)
+						a_state.addiction.name = name;
+			}
 			for (int kind = 0; kind < kKinds; kind++) {
 				const auto found = std::ranges::find(kEffects[kind], id);
 				if (!id || found == std::end(kEffects[kind]))
@@ -163,6 +177,7 @@ namespace
 			}
 		}
 		list->lock.UnlockRead();
+		a_state.addiction.suppressed = suppressed;
 
 		for (const auto& [item, left] : aids) {
 			const auto* name = item->GetFullName();
@@ -272,8 +287,8 @@ namespace
 				REX::INFO("{} status ended", kKindNames[kind]);
 		}
 
-		const auto text = std::format("{}: aid effects {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
-			a_state.aids.size(), a_state.contraband ? "yes" : "no", a_state.suit < 0 ? "not known" : a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
+		const auto text = std::format("{}: aid effects {}, addiction {}, contraband {}, suit {}, maximum weight {:.0f}", a_inShip ? "Ship" : "On foot",
+			a_state.aids.size(), a_state.addiction.name.empty() ? "no" : a_state.addiction.suppressed > 0 ? "suppressed" : "yes", a_state.contraband ? "yes" : "no", a_state.suit < 0 ? "not known" : a_state.suit < 0.995f ? "in use" : "full", a_state.load.max);
 		if (std::exchange(last, text) != text)
 			REX::INFO("{}; weight {:.1f}, local time {:.2f}, UT {:.2f}", text, a_state.load.current, a_state.localHour, a_state.universalHour);
 	}

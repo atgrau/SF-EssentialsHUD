@@ -1,6 +1,6 @@
 # Essentials HUD
 
-A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, weight, spacesuit protection and contraband, on foot and in your ship.
+A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, addiction, weight, spacesuit protection and contraband, on foot and in your ship.
 
 **[Nexus Mods](https://www.nexusmods.com/starfield/mods/19347)** · **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
@@ -9,6 +9,10 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 | In motion | In the rain, on Jemison | In your ship |
 |---|---|---|
 | ![The suit protection drops and comes back, a medicine ends and the screen has some interference](docs/img/live.gif) | ![On foot, above the watch](docs/img/jemison.jpg) | ![In the ship, above the power panel](docs/img/ship.jpg) |
+
+## New in 1.1
+
+![Addiction in red, or in orange with the time left while it is suppressed; the moon has a heart after sleeping with your partner](docs/img/new.jpg)
 
 ## Three designs
 
@@ -20,7 +24,7 @@ Choose one with `iStyle` in `EssentialsHUD.ini`, with the game open. The screen 
 
 | Status | From | Bar |
 |---|---|---|
-| Rest | Sleeping (Well Rested) | Thick, on top |
+| Rest | Sleeping (Well Rested, or Emotional Security with your partner) | Thick, on top |
 | Food | Eating (Fed, Well Fed, Very Well Fed) | Thin, below left |
 | Drink | Drinking (Hydrated, Well Hydrated, Very Well Hydrated) | Thin, below right |
 
@@ -28,13 +32,14 @@ Choose one with `iStyle` in `EssentialsHUD.ini`, with the game open. The screen 
 |---|---|
 | Clock | Local time of the planet and universal time (UT) |
 | Aid effects | Medicines and chems that are working, with their time left |
+| Addiction | Only while you have one: red, or orange with the time left while a medicine suppresses its symptoms |
 | Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
 | Spacesuit protection | What is left of it against the environment |
 | Contraband | Only when you carry any. In the ship, also when its cargo has any |
 
 - Each bar empties as the time runs out, with the exact time next to its icon.
 - It goes from green to orange below 50% and to red below 20%.
-- The icons are the game's own. Food and drink have one for each level of the status.
+- The icons are the game's own, except the clock, rest and addiction. Food and drink have one for each level of the status, and rest has a moon, with a heart for Emotional Security.
 - On foot it is above the watch and hides together with it. In the ship it has its own position.
 - Each indicator can be turned off, and what is not shown leaves no hole.
 
@@ -78,6 +83,7 @@ Edit `Data\SFSE\Plugins\EssentialsHUD.ini`. Changes are applied about two second
 | `bShowLocalTime`, `bShowUniversalTime` | 1, 1 | Local time and UT |
 | `b24HourClock` | 1 | 1 = 14:30, 0 = 2:30 PM |
 | `bShowAid`, `fMaxAid` | 1, 4 | Aid effects, and the most lines at once (1 to 8) |
+| `bShowAddiction` | 1 | Addiction to chems |
 | `bShowTime`, `fTextSize` | 1, 16 | Times and numbers |
 | `bShowIcons`, `fIconSize` | 1, 24 | Icons |
 | `fShowBelowMinutes` | 0 | Show a bar only below these minutes; 0 = always |
@@ -99,7 +105,7 @@ It reads the statuses of the base game. Mods that change their duration or their
 
 ## Technical overview
 
-- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses and aid items), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
+- `Collect()` runs in the game's main thread five times per second and reads the player: active effects (statuses, aid items and addiction), weight, spacesuit protection, the two times and, every two seconds, the inventory for contraband. In the ship it reads the cargo too.
 - `Draw()` runs inside the update of the two HUD movies, on foot and ship. It adds one object to each and draws the bars and icons there, only when something has changed. The interference of the screen design is a separate, small drawing on top.
 - `layout.h` decides what to draw without depending on the game, so `test/` can check it and render it to `build/bars.svg`.
 - The effect layout and the weight functions are not in CommonLibSF and were checked in 1.16.244 only. That is why the plugin stays inactive on other versions.

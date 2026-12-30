@@ -46,6 +46,7 @@ struct Settings
 
 	bool showAid = true;
 	double maxAid = 4;
+	bool showAddiction = true;
 
 	bool showTime = true;
 	bool showIcons = true;

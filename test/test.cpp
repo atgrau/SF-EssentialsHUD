@@ -38,7 +38,7 @@ int main(int argc, char** argv)
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == defaults.backgroundOpacity && shipped.curve == defaults.curve &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
 			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit && shipped.showSuitBelow == d.showSuitBelow && shipped.style == d.style && shipped.interference == d.interference && shipped.linesOpacity == d.linesOpacity &&
-			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
+			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showAddiction == d.showAddiction && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
 			  shipped.orangeBelow == d.orangeBelow && shipped.redBelow == d.redBelow && shipped.green == d.green && shipped.orange == d.orange && shipped.red == d.red,
 		"shipped .ini equals the defaults");
 	{
@@ -59,6 +59,7 @@ int main(int argc, char** argv)
 	Check(FillColor(TimerLayout(d, { {}, { 100, 900 }, {} })) == d.red, "red");
 	Check(TimerLayout(d, { {}, { 450, 900 }, {} }).rects.back().w * 2 == TimerLayout(d, { {}, { 900, 900 }, {} }).rects.back().w, "half the time, half the bar");
 
+	Check(std::string(kIcons[kRest][0].path) != kIcons[kRest][1].path && TimerLayout(d, { {}, {}, { 900, 1440, 1 } }).icons[0].icon == &kIcons[kRest][1], "rest with a partner: its own icon");
 	{
 		auto s = d;
 		s.showRest = false;
@@ -121,6 +122,26 @@ int main(int argc, char** argv)
 		Check(!MakeLayout(s, state).labels[kTexts - 1].text.empty() && !MakeLayout(s, state).Empty(), "eight aid effects without icons");
 		s.showAid = false;
 		Check(MakeLayout(s, state).Empty(), "bShowAid = 0 hides them");
+	}
+	{
+		auto  s = d;
+		State state;
+		state.addiction.suppressed = 300;
+		Check(MakeLayout(s, state).Empty(), "suppressed, but no addiction: nothing");
+		state.addiction = { "Stimulants Addiction" };
+		const auto alone = MakeLayout(s, state);
+		Check(alone.icons.size() == 1 && alone.icons[0].color == s.red && alone.labels[kAddictionText].text == "Stimulants Addiction", "addiction: in red");
+		state.addiction.suppressed = 299.5f;
+		const auto suppressed = MakeLayout(s, state);
+		Check(suppressed.icons[0].color == s.orange && suppressed.labels[kAddictionText].text == "5:00  Stimulants Addiction", "addiction suppressed: in orange, with the time left");
+		state.localHour = 14;
+		state.aids = { { "Amp", 95 } };
+		const auto all = MakeLayout(s, state);
+		Check(all.labels[kFirstAidText].y + s.textSize * 1.2 < all.labels[kAddictionText].y && all.labels[kAddictionText].y + s.textSize * 1.2 < all.labels[kLocalText].y, "addiction between the clock and the aid effects");
+		state.localHour = -1;
+		state.aids.clear();
+		s.showAddiction = false;
+		Check(MakeLayout(s, state).Empty(), "bShowAddiction = 0 hides it");
 	}
 
 	{
@@ -256,7 +277,7 @@ int main(int argc, char** argv)
 
 	std::ofstream svg(out / "bars.svg");
 	svg << "<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='400' viewBox='0 0 1600 400'><rect width='1600' height='400' fill='#56708a'/>";
-	const Timer cases[][kKinds]{ { { 3500, 3600, 2 }, { 1500, 1800, 1 }, { 1300, 1440 } }, { { 1500, 3600, 2 }, { 100, 900, 0 }, { 600, 1440 } }, { { 850, 900, 0 }, { 7100, 7200, 2 }, {} } };
+	const Timer cases[][kKinds]{ { { 3500, 3600, 2 }, { 1500, 1800, 1 }, { 1300, 1440 } }, { { 1500, 3600, 2 }, { 100, 900, 0 }, { 600, 1440 } }, { { 850, 900, 0 }, { 7100, 7200, 2 }, { 1300, 1440, 1 } } };
 	double      x = 15;
 	for (const auto& [timers, style] : { std::pair{ cases[0], kVisor }, { cases[2], kVisor }, { cases[0], kBasic }, { cases[0], kScreen } }) {
 		State state;
@@ -268,6 +289,7 @@ int main(int argc, char** argv)
 			state.suit = 0.85f;
 			state.contraband = true;
 			state.aids = { { "Amp", 95 }, { "Heart+", 272 } };
+			state.addiction = { "Stimulants Addiction", style == kBasic ? 272.0f : 0.0f };
 		} else {
 			state.load = { 2130, 2400 };
 			state.suit = 1;

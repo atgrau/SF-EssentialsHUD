@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 enum Kind
@@ -34,6 +35,12 @@ struct Aid
 	bool operator==(const Aid&) const = default;
 };
 
+struct Addiction
+{
+	std::string name;  // empty = none
+	float suppressed = 0;  // seconds left without its symptoms, thanks to a medicine
+};
+
 struct Load
 {
 	float current = 0;
@@ -45,6 +52,7 @@ struct State
 {
 	Timer            timers[kKinds];
 	std::vector<Aid> aids;         // the first to end, first
+	Addiction        addiction;
 	Load             load;
 	float            suit = -1;  // protection left, 0 to 1; below 0 = not known
 	bool             contraband = false;
@@ -82,13 +90,14 @@ struct Label
 	bool operator==(const Label&) const = default;
 };
 
-// The texts: one per kind, weight, suit, the two times and the aid lines
+// The texts: one per kind, weight, suit, the two times, the addiction and the aid lines
 inline constexpr int kMaxAids = 8;
 inline constexpr int kLoadText = kKinds;
 inline constexpr int kSuitText = kKinds + 1;
 inline constexpr int kLocalText = kKinds + 2;
 inline constexpr int kUniversalText = kKinds + 3;
-inline constexpr int kFirstAidText = kKinds + 4;
+inline constexpr int kAddictionText = kKinds + 4;
+inline constexpr int kFirstAidText = kKinds + 5;
 inline constexpr int kTexts = kFirstAidText + kMaxAids;
 
 struct Layout
@@ -155,6 +164,7 @@ inline std::string FormatHour(float a_hour, bool a_24)
 // upwards from there, without holes for what is not shown; only the last row goes below:
 //
 //   (aid) 4:32  Name
+//   (addiction) Name
 //   (clock) 14:30  09:15 UT
 //   (weight) 180/230  (suit) 85%
 //   ===============   ==========
@@ -273,10 +283,10 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 	// The rows above the bars, from here upwards. They have small icons
 	const auto step = textHeight + 3;
 	const auto smallText = s.showIcons ? s.textSize + 5 : 0.0;
-	const auto smallIcon = [&](const Icon& a_icon) {
+	const auto smallIcon = [&](const Icon& a_icon, std::uint32_t a_color = 0xFFFFFF) {
 		const auto scale = s.textSize / (a_icon.bottom - a_icon.top);
 		if (s.showIcons)
-			out.icons.push_back({ &a_icon, -scale * a_icon.left, y + (textHeight - s.textSize) / 2 - scale * a_icon.top, scale, 0xFFFFFF, 1.0 });
+			out.icons.push_back({ &a_icon, -scale * a_icon.left, y + (textHeight - s.textSize) / 2 - scale * a_icon.top, scale, a_color, 1.0 });
 	};
 
 	if (s.showLocalTime || s.showUniversalTime) {
@@ -295,10 +305,19 @@ inline Layout MakeLayout(const Settings& s, const State& a_state)
 		}
 	}
 
+	auto apart = !out.labels[kLocalText].text.empty() || !out.labels[kUniversalText].text.empty();  // from the clock
+	if (s.showAddiction && !a_state.addiction.name.empty()) {
+		const auto& [name, suppressed] = a_state.addiction;
+		y -= step + (std::exchange(apart, false) ? 2 * kGap : 0);
+		use(y, textHeight);
+		smallIcon(kAddictionIcon, suppressed > 0 ? s.orange : s.red);
+		out.labels[kAddictionText] = { suppressed > 0 ? FormatTime(suppressed) + "  " + name : name, smallText, y, s.width * 1.5 };
+	}
+
 	if (s.showAid) {
 		const auto count = std::min({ static_cast<int>(a_state.aids.size()), static_cast<int>(s.maxAid), kMaxAids });
-		if (count > 0 && (!out.labels[kLocalText].text.empty() || !out.labels[kUniversalText].text.empty()))
-			y -= 2 * kGap;  // apart from the clock
+		if (count > 0 && apart)
+			y -= 2 * kGap;
 		for (int i = 0; i < count; i++) {
 			y -= step;
 			use(y, textHeight);
