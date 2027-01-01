@@ -48,6 +48,11 @@ struct Settings
 	double maxAid = 4;
 	bool showAddiction = true;
 
+	bool showCredits = true;  // their total, for a moment, when it changes
+	double creditsX = 960;    // the middle of the total
+	double creditsY = 760;
+	double creditsSize = 28;
+
 	bool showTime = true;
 	bool showIcons = true;
 	bool showEmpty = true;
@@ -98,6 +103,10 @@ void ForEachSetting(Settings& a_settings, Visit&& a_visit)
 	a_visit("bShowAid", a_settings.showAid);
 	a_visit("fMaxAid", a_settings.maxAid, 1, 8);
 	a_visit("bShowAddiction", a_settings.showAddiction);
+	a_visit("bShowCredits", a_settings.showCredits);
+	a_visit("fCreditsX", a_settings.creditsX, -2000, 4000);
+	a_visit("fCreditsY", a_settings.creditsY, -2000, 4000);
+	a_visit("fCreditsSize", a_settings.creditsSize, 8, 200);
 	a_visit("fTextSize", a_settings.textSize, 6, 100);
 	a_visit("bShowTime", a_settings.showTime);
 	a_visit("bShowIcons", a_settings.showIcons);

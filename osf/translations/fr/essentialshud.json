@@ -18,6 +18,9 @@
 		"Other indicators": {
 			"label": "Autres indicateurs"
 		},
+		"Credits": {
+			"label": "Crédits"
+		},
 		"Colors": {
 			"label": "Couleurs"
 		}
@@ -145,6 +148,21 @@
 		},
 		"b24HourClock": {
 			"label": "Horloge sur 24 heures"
+		},
+		"bShowCredits": {
+			"label": "Afficher les crédits quand ils changent",
+			"hint": "Le changement et votre total, un instant, au milieu de l’écran."
+		},
+		"fCreditsX": {
+			"label": "Horizontal",
+			"hint": "Le milieu du total, sur une grille de 1920x1080. 960 est le milieu de l’écran."
+		},
+		"fCreditsY": {
+			"label": "Vertical",
+			"hint": "Le milieu du total, sur une grille de 1920x1080."
+		},
+		"fCreditsSize": {
+			"label": "Taille"
 		},
 		"fOrangeBelow": {
 			"label": "Orange sous (%)"

@@ -1,6 +1,6 @@
 # Essentials HUD
 
-A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, addiction, weight, spacesuit protection and contraband, on foot and in your ship.
+A small on-screen display for Starfield: local and universal time, food, drink and rest left, aid effects, addiction, weight, spacesuit protection, contraband, and your credits when they change, on foot and in your ship.
 
 **[Nexus Mods](https://www.nexusmods.com/starfield/mods/19347)** · **[Download](https://github.com/atgrau/SF-EssentialsHUD/releases/latest)** · **[Website](https://atgrau.github.io/SF-EssentialsHUD/)**
 
@@ -9,6 +9,16 @@ A small on-screen display for Starfield: local and universal time, food, drink a
 | In motion | In the rain, on Jemison | In your ship |
 |---|---|---|
 | ![The suit protection drops and comes back, a medicine ends and the screen has some interference](docs/img/live.gif) | ![On foot, above the watch](docs/img/jemison.jpg) | ![In the ship, above the power panel](docs/img/ship.jpg) |
+
+## New in 1.3: your credits, when they change
+
+You get some:
+
+![+100, and the total counts up](docs/img/credits_gain.gif)
+
+You spend some:
+
+![-100, and the total counts down](docs/img/credits_spend.gif)
 
 ## New in 1.1
 
@@ -36,10 +46,11 @@ Choose one with `iStyle` in `EssentialsHUD.ini`, with the game open. The screen 
 | Weight | What you carry and your maximum. In the ship, its cargo and its capacity. Orange above 85%, red above the maximum |
 | Spacesuit protection | What is left of it against the environment |
 | Contraband | Only when you carry any. In the ship, also when its cargo has any |
+| Credits | Only when you get or spend any: the change and your total counting to its new value, for a moment, in the middle of the screen and a little below. What you do in a shop is shown together when you leave it |
 
 - Each bar empties as the time runs out, with the exact time next to its icon.
 - It goes from green to orange below 50% and to red below 20%.
-- The icons are the game's own, except the clock, rest and addiction. Food and drink have one for each level of the status, and rest has a moon, with a heart for Emotional Security.
+- The icons are the game's own, except the clock, rest, addiction and credits. Food and drink have one for each level of the status, and rest has a moon, with a heart for Emotional Security.
 - On foot it is above the watch and hides together with it. In the ship it has its own position.
 - Each indicator can be turned off, and what is not shown leaves no hole.
 
@@ -105,6 +116,8 @@ It goes before `EssentialsHUD.ini`, which has every option with its default valu
 | `b24HourClock` | 1 | 1 = 14:30, 0 = 2:30 PM |
 | `bShowAid`, `fMaxAid` | 1, 4 | Aid effects, and the most lines at once (1 to 8) |
 | `bShowAddiction` | 1 | Addiction to chems |
+| `bShowCredits` | 1 | Your credits, when they change |
+| `fCreditsX`, `fCreditsY`, `fCreditsSize` | 960, 760, 28 | Their position (the middle of the total) and size |
 | `bShowTime`, `fTextSize` | 1, 16 | Times and numbers |
 | `bShowIcons`, `fIconSize` | 1, 24 | Icons |
 | `fShowBelowMinutes` | 0 | Show a bar only below these minutes; 0 = always |

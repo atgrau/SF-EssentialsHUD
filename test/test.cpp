@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Checks what can be checked without the game, and draws the bars to an SVG
-#include "../src/layout.h"
+#include "../src/credits.h"
 
 #include <format>
 #include <fstream>
@@ -38,7 +38,7 @@ int main(int argc, char** argv)
 			  shipped.showBelowMinutes == d.showBelowMinutes && shipped.opacity == d.opacity && shipped.backgroundOpacity == defaults.backgroundOpacity && shipped.curve == defaults.curve &&
 			  shipped.showContraband == d.showContraband && shipped.showWeight == d.showWeight && shipped.showWeightAbove == d.showWeightAbove &&
 			  shipped.weightOrangeAbove == d.weightOrangeAbove && shipped.weightRedAbove == d.weightRedAbove && shipped.showSuit == d.showSuit && shipped.showSuitBelow == d.showSuitBelow && shipped.style == d.style && shipped.interference == d.interference && shipped.linesOpacity == d.linesOpacity &&
-			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showAddiction == d.showAddiction && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
+			  shipped.showLocalTime == d.showLocalTime && shipped.showUniversalTime == d.showUniversalTime && shipped.clock24 == d.clock24 && shipped.showAid == d.showAid && shipped.maxAid == d.maxAid && shipped.showAddiction == d.showAddiction && shipped.showCredits == d.showCredits && shipped.creditsX == d.creditsX && shipped.creditsY == d.creditsY && shipped.creditsSize == d.creditsSize && shipped.showInShip == d.showInShip && shipped.shipX == d.shipX && shipped.shipY == d.shipY &&
 			  shipped.orangeBelow == d.orangeBelow && shipped.redBelow == d.redBelow && shipped.green == d.green && shipped.orange == d.orange && shipped.red == d.red,
 		"shipped .ini equals the defaults");
 	{
@@ -83,7 +83,7 @@ int main(int argc, char** argv)
 		std::size_t keys = 0;
 		for (auto at = menu.find("\"key\""); at != std::string::npos; at = menu.find("\"key\"", at + 1))
 			keys++;
-		Check(same && count == 43 && keys == 43, "the menu has the same options and defaults");
+		Check(same && count == 47 && keys == 47, "the menu has the same options and defaults");
 	}
 	{
 		std::ofstream(out / "t.ini") << "fX = 100\nfY = 200\n";
@@ -314,6 +314,59 @@ int main(int argc, char** argv)
 		Check(glitches > 0 && glitches < frames / 10, "glitches are short");
 		std::ofstream(out / "t.ini") << "iStyle = 3\nfInterference = 20\n";
 		Check(LoadSettings(out / "t.ini").style == kScreen && LoadSettings(out / "t.ini").interference == 20, "iStyle and fInterference are read");
+	}
+
+	Check(FormatCredits(0) == "0" && FormatCredits(999) == "999" && FormatCredits(-1000) == "1 000" && FormatCredits(1234567) == "1 234 567", "credits in groups of three");
+	{
+		constexpr double kCounted = CreditsAnimation::kWait + CreditsAnimation::kCount, kEnd = kCounted + CreditsAnimation::kStay + CreditsAnimation::kFade;
+		CreditsAnimation a;
+		Check(!a.Update(0, 1000, true).visible && !a.Update(1, 1000, true).visible, "credits: the first total is not a change");
+		const auto first = a.Update(2, 1250, true);
+		Check(first.visible && first.total == 1000 && first.from == 1000 && first.to == 1250, "credits: starts with the old total");
+		int  last = 1000;
+		bool up = true;
+		for (double t = 0; t < kCounted; t += 0.03) {
+			const auto now = a.Update(2 + t, 1250, true).total;
+			up = up && now >= last && now <= 1250;
+			last = now;
+		}
+		Check(up && a.Update(2 + kCounted, 1250, true).total == 1250, "credits: counts up to the new total");
+		Check(a.Update(2 + kEnd - 0.01, 1250, true).visible && !a.Update(2 + kEnd + 0.01, 1250, true).visible && !a.Update(20, 1250, true).visible, "credits: goes away, once");
+
+		a.Update(30, 1200, true);
+		const auto more = a.Update(30.5, 1100, true);
+		Check(more.from == 1250 && more.to == 1100 && more.open == 1, "credits: two changes in a row are added");
+		const auto middle = a.Update(31.2, 1100, true).total;
+		const auto joined = a.Update(31.2, 2000, true);
+		Check(middle < 1250 && middle > 1100 && joined.total == middle && joined.to == 2000, "credits: a change while counting goes on from there");
+
+		CreditsAnimation shop;
+		shop.Update(0, 1000, true);
+		Check(!shop.Update(1, 900, false).visible && !shop.Update(5, 400, false).visible, "credits: nothing while the HUD is covered");
+		const auto after = shop.Update(9, 400, true);
+		Check(after.visible && after.from == 1000 && after.to == 400 && after.alpha == 0, "credits: all of it on leaving the shop");
+		shop.Update(9.2, 400, false);
+		Check(shop.Update(12, 400, true).from == 1000, "credits: interrupted before counting, shown again");
+		Check(shop.Update(12.1, kCreditsNotKnown, true).to == 400, "credits: not known for a moment changes nothing");
+		shop.Update(13, kCreditsForget, true);
+		Check(!shop.Update(14, 50000, true).visible && shop.Update(15, 50001, true).visible, "credits: another game is not a change");
+
+		auto s = defaults;
+		for (const auto& [from, to] : { std::pair{ 9990, 10240 }, { 2147483647, 0 }, { 0, 5 } }) {
+			bool fits = true, still = true;
+			double icon = 0;
+			for (double part = 0; part <= 1; part += 0.05) {
+				const auto layout = MakeCreditsLayout(s, { true, from, to, from + static_cast<int>((double(to) - from) * part), part, 1, 1, 1 });
+				if (part == 0)
+					icon = layout.icons[0].x;
+				still = still && layout.icons[0].x == icon;
+				for (const auto& label : layout.labels)
+					fits = fits && (label.text.empty() || (label.x > layout.panel.x && label.x + label.length < layout.panel.x + layout.panel.w && label.y > layout.panel.y));
+			}
+			Check(fits && still, "credits: inside the panel, and nothing moves while counting");
+		}
+		Check(MakeCreditsLayout(s, { true, 5, 9, 5, 0, 1, 1, 1 }).labels[kDeltaText].text == "+4" && MakeCreditsLayout(s, { true, 9, 5, 5, 0, 1, 1, 1 }).labels[kDeltaText].text == "-4", "credits: the sign of the change");
+		Check(MakeCreditsLayout(s, {}).Empty(), "credits: nothing when they do not change");
 	}
 
 	std::ofstream svg(out / "bars.svg");

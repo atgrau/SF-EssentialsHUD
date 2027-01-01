@@ -18,6 +18,9 @@
 		"Other indicators": {
 			"label": "Weitere Anzeigen"
 		},
+		"Credits": {
+			"label": "Credits"
+		},
 		"Colors": {
 			"label": "Farben"
 		}
@@ -145,6 +148,21 @@
 		},
 		"b24HourClock": {
 			"label": "24-Stunden-Uhr"
+		},
+		"bShowCredits": {
+			"label": "Credits bei Änderung anzeigen",
+			"hint": "Die Änderung und dein Gesamtbetrag, für einen Moment, in der Mitte des Bildschirms."
+		},
+		"fCreditsX": {
+			"label": "Horizontal",
+			"hint": "Die Mitte des Betrags, auf einem Raster von 1920x1080. 960 ist die Mitte des Bildschirms."
+		},
+		"fCreditsY": {
+			"label": "Vertikal",
+			"hint": "Die Mitte des Betrags, auf einem Raster von 1920x1080."
+		},
+		"fCreditsSize": {
+			"label": "Größe"
 		},
 		"fOrangeBelow": {
 			"label": "Orange unter (%)"

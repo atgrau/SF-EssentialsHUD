@@ -18,6 +18,9 @@
 		"Other indicators": {
 			"label": "Otros indicadores"
 		},
+		"Credits": {
+			"label": "Créditos"
+		},
 		"Colors": {
 			"label": "Colores"
 		}
@@ -145,6 +148,21 @@
 		},
 		"b24HourClock": {
 			"label": "Reloj de 24 horas"
+		},
+		"bShowCredits": {
+			"label": "Mostrar los créditos cuando cambian",
+			"hint": "El cambio y tu total, durante un momento, en el centro de la pantalla."
+		},
+		"fCreditsX": {
+			"label": "Horizontal",
+			"hint": "El centro del total, en una rejilla de 1920x1080. 960 es el centro de la pantalla."
+		},
+		"fCreditsY": {
+			"label": "Vertical",
+			"hint": "El centro del total, en una rejilla de 1920x1080."
+		},
+		"fCreditsSize": {
+			"label": "Tamaño"
 		},
 		"fOrangeBelow": {
 			"label": "Naranja por debajo de (%)"

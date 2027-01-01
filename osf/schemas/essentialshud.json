@@ -3,7 +3,7 @@
 	"schemaVersion": 1,
 	"title": "Essentials HUD",
 	"description": "Time, food, drink, rest, aid effects, weight and more, on your HUD.",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"nexusModId": 19347,
 	"groups": {
 		"General": [
@@ -332,6 +332,53 @@
 				"type": "bool",
 				"label": "24-hour clock",
 				"default": true
+			}
+		],
+		"Credits": [
+			{
+				"key": "bShowCredits",
+				"type": "bool",
+				"label": "Show credits when they change",
+				"hint": "The change and your total, for a moment, in the middle of the screen.",
+				"default": true
+			},
+			{
+				"key": "fCreditsX",
+				"type": "float",
+				"label": "Horizontal",
+				"hint": "The middle of the total, on a 1920x1080 grid. 960 is the middle of the screen.",
+				"default": 960,
+				"min": -1000,
+				"max": 2920,
+				"step": 1,
+				"visibleWhen": {
+					"bShowCredits": true
+				}
+			},
+			{
+				"key": "fCreditsY",
+				"type": "float",
+				"label": "Vertical",
+				"hint": "The middle of the total, on a 1920x1080 grid.",
+				"default": 760,
+				"min": 0,
+				"max": 1080,
+				"step": 1,
+				"visibleWhen": {
+					"bShowCredits": true
+				}
+			},
+			{
+				"key": "fCreditsSize",
+				"type": "float",
+				"label": "Size",
+				"default": 28,
+				"min": 12,
+				"max": 80,
+				"step": 1,
+				"visibleWhen": {
+					"bShowCredits": true
+				}
 			}
 		],
 		"Colors": [

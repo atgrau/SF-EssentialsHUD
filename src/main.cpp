@@ -5,6 +5,7 @@
 // Two parts that only share a small snapshot:
 //   Collect()  runs in the game's main thread and reads the player
 //   Draw()     runs inside the HUD movie's own update and draws on top of it
+#include "credits.h"
 #include "layout.h"
 #include "settings.h"
 
@@ -32,13 +33,14 @@
 
 #include <atomic>
 #include <chrono>
+#include <limits>
 #include <mutex>
 #include <span>
 #include <sstream>
 
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
-	v.PluginVersion({ 1, 2, 1, 0 });
+	v.PluginVersion({ 1, 3, 0, 0 });
 	v.PluginName("EssentialsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
@@ -55,6 +57,7 @@ namespace
 
 	constexpr auto kInterval = std::chrono::milliseconds(200);
 	constexpr auto kName = "EssentialsHUD";
+	constexpr auto kCreditsName = "EssentialsHUDCredits";
 
 	constexpr const char* kKindNames[kKinds] = { "Food", "Drink", "Rest" };
 
@@ -95,6 +98,8 @@ namespace
 		Settings settings;
 		State    state;
 		bool     visible[kHuds]{};
+		int      credits = kCreditsNotKnown;
+		bool     covered = false;  // by another menu
 	};
 
 	std::mutex              g_lock;
@@ -257,6 +262,57 @@ namespace
 		lastShip = a_ship;
 		found = HasContraband(a_player) || (a_ship && HasContraband(a_ship));
 		return found;
+	}
+
+	int ReadCredits(const RE::PlayerCharacter* a_player)
+	{
+		bool          any = false;
+		std::uint64_t total = 0;
+		a_player->ForEachInventoryItem([&](const RE::BGSInventoryItem& a_item) {
+			any = true;
+			if (!a_item.object->IsCredits())
+				return RE::BSContainer::ForEachResult::kContinue;
+			for (const auto& stack : a_item.stacks)
+				total += stack.count;
+			return RE::BSContainer::ForEachResult::kStop;
+		});
+		return any ? static_cast<int>(std::min<std::uint64_t>(total, std::numeric_limits<int>::max())) : kCreditsNotKnown;
+	}
+
+	// The credits of another game are not a change
+	std::atomic<bool> g_gameLoaded = false;
+
+	// As in RE/E/Events.h, which needs many other headers
+	struct LoadGameEvent
+	{
+		static RE::BSTEventSource<LoadGameEvent>* GetEventSource()
+		{
+			static const REL::Relocation<RE::BSTEventSource<LoadGameEvent>* (*)()> func{ RE::ID::TESLoadGameEvent::GetEventSource };
+			return func();
+		}
+	};
+
+	struct LoadSink : RE::BSTEventSink<LoadGameEvent>
+	{
+		RE::BSEventNotifyControl ProcessEvent(const LoadGameEvent&, RE::BSTEventSource<LoadGameEvent>*) override
+		{
+			g_gameLoaded = true;
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
+
+	bool IsAnyOpen(const RE::UI* a_ui, std::span<const RE::BSFixedString> a_menus)
+	{
+		return std::ranges::any_of(a_menus, [&](const auto& a_menu) { return a_ui->IsMenuOpen(a_menu); });
+	}
+
+	// Menus that can cover the HUD without hiding it
+	bool IsCovered(const RE::UI* a_ui)
+	{
+		static const auto* menus = new std::vector<RE::BSFixedString>{ "BarterMenu", "ContainerMenu", "PickpocketMenu", "InventoryMenu", "DataMenu", "StatusMenu", "SkillsMenu", "PowersMenu", "MissionMenu",
+			"MissionBoardMenu", "GalaxyStarMapMenu", "SurfaceMapMenu", "ShipCrewMenu", "SpaceshipEditorMenu", "SpaceshipInfoMenu", "WorkshopMenu", "ResearchMenu", "ArmorCraftingMenu", "WeaponsCraftingMenu",
+			"DrugsCraftingMenu", "FoodCraftingMenu", "IndustrialCraftingMenu", "ChargenMenu", "TerminalMenu", "GenesisTerminalMenu", "DialogueMenu", "MessageBoxMenu", "SleepWaitMenu", "PauseMenu", "LoadingMenu", "MainMenu" };
+		return IsAnyOpen(a_ui, *menus);
 	}
 
 	// The items give their status only while this global is 1 or more
@@ -426,10 +482,24 @@ namespace
 		Snapshot snapshot;
 		snapshot.settings = settings;
 
+		static Clock::time_point ignoreCredits{};
+		if (g_gameLoaded.exchange(false)) {
+			REX::INFO("Game loaded");
+			ignoreCredits = now + std::chrono::seconds(3);
+		}
+		if (!settings.showCredits || !settings.enabled || now < ignoreCredits)
+			snapshot.credits = kCreditsForget;
+
 		MovieRoot*  roots[kHuds]{};
 		const auto* ui = RE::UI::GetSingleton();
 		auto*       player = RE::PlayerCharacter::GetSingleton();
 		if (ui && player && player->parentCell) {
+			static bool listening = false;
+			if (!std::exchange(listening, true)) {
+				static LoadSink sink;
+				if (auto* source = LoadGameEvent::GetEventSource())
+					source->RegisterSink(&sink);
+			}
 			static const RE::BSFixedString* menus[kHuds] = { new RE::BSFixedString(kHudInfo[kFoot].menu), new RE::BSFixedString(kHudInfo[kShip].menu) };
 			for (int hud = 0; hud < kHuds; hud++)
 				if (const auto movie = ui->GetMenuMovie(*menus[hud]))
@@ -455,6 +525,10 @@ namespace
 				if (settings.showContraband)
 					state.contraband = ReadContraband(player, ship);
 				LogState(state, inShip);
+				if (snapshot.credits != kCreditsForget) {
+					snapshot.credits = ReadCredits(player);
+					snapshot.covered = IsCovered(ui);
+				}
 
 				snapshot.visible[kShip] = inShip && settings.showInShip;
 				snapshot.visible[kFoot] = !inShip && (settings.showInVehicle || !IsDriving());
@@ -508,13 +582,13 @@ namespace
 		return std::format("Text{}", a_index);
 	}
 
-	Value CreateWidget(MovieRoot* a_root, Value& a_hud, const char* a_group)
+	Value CreateWidget(MovieRoot* a_root, Value& a_hud, const char* a_group, const char* a_name, int a_texts)
 	{
 		// A MovieClip, because the HUD applies the game's HUD opacity to its MovieClip children
 		auto widget = Create(a_root, "flash.display.MovieClip");
 		if (!widget.IsDisplayObject())
 			return {};
-		widget.SetMember("name", kName);
+		widget.SetMember("name", a_name);
 		widget.SetMember("mouseEnabled", false);
 		widget.SetMember("mouseChildren", false);
 
@@ -523,7 +597,7 @@ namespace
 		if (!panel.IsDisplayObject())
 			return {};
 		panel.SetMember("name", "Panel");
-		for (int i = 0; i < kTexts; i++) {
+		for (int i = 0; i < a_texts; i++) {
 			auto text = Create(a_root, "flash.text.TextField");
 			if (!text.IsDisplayObject())
 				return {};
@@ -548,7 +622,7 @@ namespace
 
 		if (!Call(a_hud, "addChild", { widget }))
 			return {};
-		return Child(a_hud, kName);
+		return Child(a_hud, a_name);
 	}
 
 	double Number(const Value& a_value)
@@ -571,11 +645,11 @@ namespace
 		kTotal
 	};
 
-	void WriteText(MovieRoot* a_root, Value& a_field, const std::string& a_text, double a_size, TextStyle a_style)
+	void WriteText(MovieRoot* a_root, Value& a_field, const std::string& a_text, double a_size, std::uint32_t a_color, TextStyle a_style)
 	{
 		if (a_style == TextStyle::kHtml) {
 			const auto html = std::format("<p align=\"left\"><font face=\"{}\" size=\"{}\" color=\"#{:06X}\">{}</font></p>",
-				kFont, static_cast<int>(a_size), kTextColor, a_text);
+				kFont, static_cast<int>(a_size), a_color, a_text);
 			a_field.SetMember("htmlText", html.c_str());
 			return;
 		}
@@ -590,18 +664,18 @@ namespace
 			return;
 		format.SetMember("font", kFont);
 		format.SetMember("size", a_size);
-		format.SetMember("color", kTextColor);
+		format.SetMember("color", a_color);
 		format.SetMember("align", "left");
 		a_field.SetMember("defaultTextFormat", format);
 		Call(a_field, "setTextFormat", { format });
 	}
 
-	bool HasStyle(Value& a_field, double a_size)
+	bool HasStyle(Value& a_field, double a_size, std::uint32_t a_color)
 	{
 		Value format, size, color;
 		return Call(a_field, "getTextFormat", {}, &format) && format.IsObject() &&
 		       format.GetMember("size", &size) && std::abs(Number(size) - a_size) < 1 &&
-		       format.GetMember("color", &color) && (static_cast<std::int64_t>(Number(color)) & 0xFFFFFF) == kTextColor;
+		       format.GetMember("color", &color) && (static_cast<std::int64_t>(Number(color)) & 0xFFFFFF) == a_color;
 	}
 
 	bool SetMatrix(MovieRoot* a_root, Value& a_object, const Matrix& a_matrix)
@@ -620,7 +694,7 @@ namespace
 		return transform.GetMember("matrix", &now) && now.IsObject() && now.GetMember("b", &b) && b.IsNumber() && std::abs(b.GetNumber() - a_matrix.b) < 0.01;
 	}
 
-	void SetText(MovieRoot* a_root, Value& a_field, const Layout& a_layout, const Label& a_label, const Settings& s)
+	void SetText(MovieRoot* a_root, Value& a_field, const Layout& a_layout, const Label& a_label, double a_size, std::uint32_t a_color = kTextColor)
 	{
 		static auto style = TextStyle::kTotal;
 
@@ -631,9 +705,9 @@ namespace
 		// Its size is that of the flat field, so first flat and then curved
 		SetMatrix(a_root, a_field, {});
 		a_field.SetMember("width", a_label.w);
-		a_field.SetMember("height", s.textSize * 1.6);
+		a_field.SetMember("height", a_size * 1.6);
 		static bool logged = false;
-		const auto  matrix = TextMatrix(a_layout, a_label, s.textSize);
+		const auto  matrix = TextMatrix(a_layout, a_label, a_size);
 		const auto  bent = SetMatrix(a_root, a_field, matrix);
 		if (!std::exchange(logged, true))
 			REX::INFO("Curved texts: {}", bent ? "accepted" : "not accepted");
@@ -643,13 +717,13 @@ namespace
 		}
 
 		if (style != TextStyle::kTotal) {
-			WriteText(a_root, a_field, a_label.text, s.textSize, style);
+			WriteText(a_root, a_field, a_label.text, a_size, a_color, style);
 			return;
 		}
 		for (int i = 0; i < static_cast<int>(TextStyle::kTotal); i++) {
 			const auto candidate = static_cast<TextStyle>(i);
-			WriteText(a_root, a_field, a_label.text, s.textSize, candidate);
-			const auto ok = HasStyle(a_field, s.textSize);
+			WriteText(a_root, a_field, a_label.text, a_size, a_color, candidate);
+			const auto ok = HasStyle(a_field, a_size, a_color);
 			REX::INFO("Text style {}: {}", i, ok ? "accepted" : "not accepted");
 			if (ok || candidate == TextStyle::kHtml) {
 				style = candidate;
@@ -755,6 +829,111 @@ namespace
 			read(a_hud, "x"), read(a_hud, "y"), read(a_hud, "scaleX"), read(stage, "stageWidth"), read(stage, "stageHeight"));
 	}
 
+	// Whether the game shows that part of its HUD: not in dialogue, with the scanner and at other moments
+	bool IsGroupVisible(Value& a_hud, const char* a_group)
+	{
+		Value group, visible;
+		return !a_hud.GetMember(a_group, &group) || !group.IsObject() || !group.GetMember("visible", &visible) || !visible.IsBoolean() || visible.GetBoolean();
+	}
+
+	double Seconds()
+	{
+		static const auto start = Clock::now();
+		return std::chrono::duration<double>(Clock::now() - start).count();
+	}
+
+	std::mutex       g_creditsLock;
+	CreditsAnimation g_credits;  // guarded by g_creditsLock: the two HUDs share it, so nothing is shown twice
+
+	// The credits in the middle of the screen, many times per second while they are shown
+	void DrawCredits(MovieRoot* a_root, Hud a_hud)
+	{
+		struct Drawn
+		{
+			bool   visible = false;
+			bool   failed = false;
+			Layout layout;
+		};
+		static Drawn all[kHuds];
+		auto&        drawn = all[a_hud];
+
+		Settings s;
+		int      credits;
+		bool     active, covered;
+		{
+			const std::scoped_lock lock{ g_lock };
+			s = g_snapshot.settings;
+			credits = g_snapshot.credits;
+			active = g_snapshot.visible[a_hud];
+			covered = g_snapshot.covered;
+		}
+		if (drawn.failed)
+			return;
+		{
+			const std::scoped_lock lock{ g_creditsLock };
+			if (!drawn.visible && (!active || !g_credits.IsPending(credits)))
+				return;
+		}
+
+		auto hud = FindHud(a_root, kHudInfo[a_hud].group);
+		if (!hud.IsDisplayObject())
+			return;
+		CreditsView view;
+		if (active) {
+			const auto             canShow = !covered && IsGroupVisible(hud, kHudInfo[a_hud].group);
+			const std::scoped_lock lock{ g_creditsLock };
+			view = g_credits.Update(Seconds(), credits, canShow);
+		}
+
+		auto widget = Child(hud, kCreditsName);
+		if (!view.visible) {
+			if (widget.IsDisplayObject())
+				widget.SetMember("visible", false);
+			drawn.visible = false;
+			return;
+		}
+		if (!widget.IsDisplayObject()) {
+			widget = CreateWidget(a_root, hud, kHudInfo[a_hud].group, kCreditsName, kCreditsTexts);
+			drawn.layout = {};
+		}
+		auto panel = widget.IsDisplayObject() ? Child(widget, "Panel") : Value();
+		if (!panel.IsDisplayObject()) {
+			drawn.failed = true;
+			REX::ERROR("The credits could not be added to {}", kHudInfo[a_hud].menu);
+			return;
+		}
+		if (!std::exchange(drawn.visible, true)) {
+			REX::INFO("Credits: {} to {}", view.from, view.to);
+			widget.SetMember("visible", true);
+		}
+		panel.SetMember("x", s.creditsX);
+		panel.SetMember("y", s.creditsY);
+		panel.SetMember("alpha", s.opacity / 100 * view.alpha);
+
+		const auto layout = MakeCreditsLayout(s, view);
+		if (layout.rects != drawn.layout.rects || layout.icons != drawn.layout.icons) {
+			Value graphics;
+			if (panel.GetMember("graphics", &graphics) && graphics.IsObject()) {
+				Call(graphics, "clear");
+				DrawRects(graphics, layout, layout.rects);
+				for (const auto& icon : layout.icons)
+					DrawIcon(graphics, layout, icon);
+			}
+		}
+		if (layout.panel != drawn.layout.panel || layout.screen != drawn.layout.screen || layout.lines != drawn.layout.lines)
+			DrawOnTop(panel, "Lines", layout, ScreenLines(layout));
+		for (int i = 0; i < kCreditsTexts; i++) {
+			auto text = Child(panel, TextName(i).c_str());
+			if (!text.IsDisplayObject())
+				continue;
+			if (layout.labels[i] != drawn.layout.labels[i])
+				SetText(a_root, text, layout, layout.labels[i], CreditsTextSize(s, i), i == kDeltaText ? CreditsColor(s, view) : kTextColor);
+			if (i == kDeltaText)
+				text.SetMember("alpha", view.deltaAlpha);
+		}
+		drawn.layout = layout;
+	}
+
 	void Draw(MovieRoot* a_root, Hud a_hud)
 	{
 		auto&       reported = g_shown[a_hud].reported;
@@ -780,7 +959,7 @@ namespace
 		if (!widget.IsDisplayObject()) {
 			if (layout.Empty())
 				return;
-			widget = CreateWidget(a_root, hud, groupName);
+			widget = CreateWidget(a_root, hud, groupName, kName, kTexts);
 			if (!widget.IsDisplayObject()) {
 				if (!std::exchange(reported, true))
 					REX::ERROR("The bars could not be added to {}", kHudInfo[a_hud].menu);
@@ -840,7 +1019,7 @@ namespace
 		for (int i = 0; i < kTexts; i++) {
 			auto text = Child(panel, TextName(i).c_str());
 			if (text.IsDisplayObject())
-				SetText(a_root, text, layout, layout.labels[i], s);
+				SetText(a_root, text, layout, layout.labels[i], s.textSize);
 		}
 	}
 
@@ -867,6 +1046,7 @@ namespace
 			if (now >= nextFrame[hud]) {
 				nextFrame[hud] = now + std::chrono::milliseconds(33);
 				Animate(a_root, static_cast<Hud>(hud));
+				DrawCredits(a_root, static_cast<Hud>(hud));
 			}
 			return;
 		}

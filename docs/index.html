@@ -91,6 +91,8 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
 .duo .photo{display:flex;flex-direction:column}
 .duo .photo img{flex:1;min-height:0;aspect-ratio:4/5;object-fit:cover}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.duo.even{grid-template-columns:1fr}
+.duo.even .photo img{aspect-ratio:1280/375}
 .live{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:32px;align-items:center}
 .live ul{margin:0;padding-left:20px;display:grid;gap:12px}
 .three{grid-template-columns:repeat(3,1fr)}
@@ -118,7 +120,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
   <figure class="photo"><img src="img/mercury.jpg" width="1518" height="1174" alt="Essentials HUD"><figcaption data-i18n="foot1">On foot, on Mercury</figcaption></figure>
   <div class="lead"><p class="big" data-i18n="big">Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.</p></div>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.2.1</a>
+    <a class="btn primary" href="https://github.com/atgrau/SF-EssentialsHUD/releases/latest" data-i18n="dl">Download 1.3</a>
     <a class="btn ghost" href="https://www.nexusmods.com/starfield/mods/19347">Nexus Mods</a>
     <a class="btn ghost" href="https://github.com/atgrau/SF-EssentialsHUD" data-i18n="gh">Source on GitHub</a>
   </div>
@@ -140,6 +142,10 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <figure class="photo"><img src="img/jemison.jpg" loading="lazy" width="719" height="876" alt="Essentials HUD"><figcaption data-i18n="rain">In the rain, on Jemison</figcaption></figure>
     <figure class="photo"><img src="img/ship.jpg" loading="lazy" width="600" height="911" alt="Essentials HUD"><figcaption data-i18n="ship">In your ship</figcaption></figure>
   </div>
+  <div class="duo even">
+    <figure class="photo"><img src="img/credits_gain.gif" loading="lazy" width="1280" height="375" alt="Essentials HUD, +100"><figcaption data-i18n="gain">You get credits</figcaption></figure>
+    <figure class="photo"><img src="img/credits_spend.gif" loading="lazy" width="1280" height="375" alt="Essentials HUD, -100"><figcaption data-i18n="spend">You spend credits</figcaption></figure>
+  </div>
 </section>
 
 <section id="show">
@@ -155,6 +161,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <tr><td class="t3" data-i18n="r.4.0">Ship cargo</td><td data-i18n="r.4.1">In your ship, the cargo and its capacity instead of your weight</td></tr>
     <tr><td class="t3" data-i18n="r.5.0">Suit protection</td><td data-i18n="r.5.1">What is left of it against the environment</td></tr>
     <tr><td class="t3" data-i18n="r.6.0">Contraband</td><td data-i18n="r.6.1">Only when you carry any, or your ship does while you fly it</td></tr>
+    <tr><td class="t3" data-i18n="r.8.0">Credits</td><td data-i18n="r.8.1">When you get or spend any: the change and your total counting to its new value, for a moment, in the middle of the screen</td></tr>
   </table></div>
   <figure class="photo" style="margin-top:20px"><img src="img/new.jpg" loading="lazy" width="1280" height="720" alt="New in 1.1: addiction, and rest with your partner"></figure>
   <p class="note" data-i18n="note1">Food and drink need the Sustenance option turned on in Gameplay Options. It only displays: no item, status or game rule is changed.</p>
@@ -202,6 +209,7 @@ footer{max-width:1100px;margin:64px auto 0;padding:24px;border-top:1px solid var
     <tr><td><code>bShowLocalTime</code><br><code>bShowUniversalTime</code></td><td>1<br>1</td><td data-i18n="o19">Local time and universal time</td></tr>
     <tr><td><code>b24HourClock</code></td><td>1</td><td data-i18n="o20">0 = 12-hour clock</td></tr>
     <tr><td><code>bShowContraband</code><br><code>fContrabandSize</code></td><td>1<br>22</td><td data-i18n="o21">Contraband icon, and its size</td></tr>
+    <tr><td><code>bShowCredits</code><br><code>fCreditsX</code><br><code>fCreditsY</code><br><code>fCreditsSize</code></td><td>1<br>960<br>760<br>28</td><td data-i18n="o25">Credits: shown when they change, their position and size</td></tr>
     <tr><td><code>fOrangeBelow</code><br><code>fRedBelow</code></td><td>50<br>20</td><td data-i18n="o22">When the bars change color, in % of what is left</td></tr>
     <tr><td><code>sGreen</code><br><code>sOrange</code><br><code>sRed</code></td><td>48FF95<br>FFB347<br>FC6270</td><td data-i18n="o23">Colors</td></tr>
   </table></div>
@@ -232,7 +240,7 @@ const I18N = {
   "set": "Settings",
   "tech": "Technical",
   "big": "Know when to eat, drink and sleep, and how much more you can carry, without opening a menu.",
-  "dl": "Download 1.2.1",
+  "dl": "Download 1.3",
   "gh": "Source on GitHub",
   "foot1": "On foot, on Mercury",
   "visor": "Visor",
@@ -244,6 +252,10 @@ const I18N = {
   "v3": "The screen design has subtle interference. You can set how much, or turn it off.",
   "rain": "In the rain, on Jemison",
   "ship": "In your ship",
+  "gain": "You get credits",
+  "spend": "You spend credits",
+  "r.8.0": "Credits",
+  "r.8.1": "When you get or spend any: the change and your total counting to its new value, for a moment, in the middle of the screen",
   "basic": "Basic design",
   "screen": "Screen design",
   "prev": "Preview drawn by the mod itself, like the animation above. In the game, the text uses the game’s font.",
@@ -313,7 +325,8 @@ const I18N = {
   "o21": "Contraband icon, and its size",
   "o22": "When the bars change color, in % of what is left",
   "o23": "Colors",
-  "o24": "Addiction to chems"
+  "o24": "Addiction to chems",
+  "o25": "Credits: shown when they change, their position and size"
  },
  "es": {
   "title": "Essentials HUD · Mod de Starfield",
@@ -322,7 +335,7 @@ const I18N = {
   "set": "Ajustes",
   "tech": "Técnico",
   "big": "Sabe cuándo comer, beber y dormir, y cuánto más puedes llevar, sin abrir ningún menú.",
-  "dl": "Descargar 1.2.1",
+  "dl": "Descargar 1.3",
   "gh": "Código en GitHub",
   "foot1": "A pie, en Mercurio",
   "visor": "Visor",
@@ -334,6 +347,10 @@ const I18N = {
   "v3": "El diseño pantalla tiene interferencias sutiles. Puedes ajustar cuántas o quitarlas.",
   "rain": "Bajo la lluvia, en Jemison",
   "ship": "En tu nave",
+  "gain": "Ganas créditos",
+  "spend": "Gastas créditos",
+  "r.8.0": "Créditos",
+  "r.8.1": "Cuando ganas o gastas: el cambio y tu total contando hasta el nuevo valor, durante un momento, en el centro de la pantalla",
   "basic": "Diseño básico",
   "screen": "Diseño pantalla",
   "prev": "Vista previa dibujada por el propio mod, igual que la animación de arriba. En el juego, el texto usa la fuente del juego.",
@@ -403,7 +420,8 @@ const I18N = {
   "o21": "Icono de contrabando y su tamaño",
   "o22": "Cuándo cambian de color las barras, en % de lo que queda",
   "o23": "Colores",
-  "o24": "Adicción a las drogas"
+  "o24": "Adicción a las drogas",
+  "o25": "Créditos: se muestran cuando cambian, su posición y su tamaño"
  },
  "fr": {
   "title": "Essentials HUD · Mod pour Starfield",
@@ -412,7 +430,7 @@ const I18N = {
   "set": "Réglages",
   "tech": "Technique",
   "big": "Sachez quand manger, boire et dormir, et ce que vous pouvez encore porter, sans ouvrir de menu.",
-  "dl": "Télécharger 1.2.1",
+  "dl": "Télécharger 1.3",
   "gh": "Code sur GitHub",
   "foot1": "À pied, sur Mercure",
   "visor": "Visière",
@@ -424,6 +442,10 @@ const I18N = {
   "v3": "Le style écran a de légères interférences. Vous pouvez les régler ou les désactiver.",
   "rain": "Sous la pluie, sur Jemison",
   "ship": "Dans votre vaisseau",
+  "gain": "Vous gagnez des crédits",
+  "spend": "Vous dépensez des crédits",
+  "r.8.0": "Crédits",
+  "r.8.1": "Quand vous en gagnez ou en dépensez : le changement et votre total qui défile jusqu’à sa nouvelle valeur, un instant, au milieu de l’écran",
   "basic": "Style simple",
   "screen": "Style écran",
   "prev": "Aperçu dessiné par le mod lui-même, comme l’animation ci-dessus. Dans le jeu, le texte utilise la police du jeu.",
@@ -493,7 +515,8 @@ const I18N = {
   "o21": "Icône de contrebande, et sa taille",
   "o22": "Quand les barres changent de couleur, en % restant",
   "o23": "Couleurs",
-  "o24": "Addiction aux drogues"
+  "o24": "Addiction aux drogues",
+  "o25": "Crédits : affichés quand ils changent, leur position et leur taille"
  },
  "de": {
   "title": "Essentials HUD · Starfield-Mod",
@@ -502,7 +525,7 @@ const I18N = {
   "set": "Einstellungen",
   "tech": "Technik",
   "big": "Wisse, wann du essen, trinken und schlafen solltest und wie viel du noch tragen kannst, ohne ein Menü zu öffnen.",
-  "dl": "1.2.1 herunterladen",
+  "dl": "1.3 herunterladen",
   "gh": "Quellcode auf GitHub",
   "foot1": "Zu Fuß, auf dem Merkur",
   "visor": "Visier",
@@ -514,6 +537,10 @@ const I18N = {
   "v3": "Das Bildschirm-Design hat dezente Störungen. Du kannst sie einstellen oder abschalten.",
   "rain": "Im Regen, auf Jemison",
   "ship": "In deinem Schiff",
+  "gain": "Du bekommst Credits",
+  "spend": "Du gibst Credits aus",
+  "r.8.0": "Credits",
+  "r.8.1": "Wenn du welche bekommst oder ausgibst: die Änderung und dein Gesamtbetrag, der zum neuen Wert zählt, für einen Moment in der Mitte des Bildschirms",
   "basic": "Schlichtes Design",
   "screen": "Bildschirm-Design",
   "prev": "Vorschau, vom Mod selbst gezeichnet, wie die Animation oben. Im Spiel nutzt der Text die Schrift des Spiels.",
@@ -583,7 +610,8 @@ const I18N = {
   "o21": "Symbol für Schmuggelware, und seine Größe",
   "o22": "Wann die Balken die Farbe wechseln, in % des Rests",
   "o23": "Farben",
-  "o24": "Drogensucht"
+  "o24": "Drogensucht",
+  "o25": "Credits: werden bei Änderung angezeigt, Position und Größe"
  },
  "it": {
   "title": "Essentials HUD · Mod per Starfield",
@@ -592,7 +620,7 @@ const I18N = {
   "set": "Impostazioni",
   "tech": "Tecnica",
   "big": "Sai quando mangiare, bere e dormire, e quanto puoi ancora portare, senza aprire alcun menu.",
-  "dl": "Scarica 1.2.1",
+  "dl": "Scarica 1.3",
   "gh": "Codice su GitHub",
   "foot1": "A piedi, su Mercurio",
   "visor": "Visiera",
@@ -604,6 +632,10 @@ const I18N = {
   "v3": "Lo stile schermo ha leggere interferenze. Puoi regolarle o disattivarle.",
   "rain": "Sotto la pioggia, su Jemison",
   "ship": "Nella tua nave",
+  "gain": "Ottieni crediti",
+  "spend": "Spendi crediti",
+  "r.8.0": "Crediti",
+  "r.8.1": "Quando ne ottieni o ne spendi: la variazione e il tuo totale che scorre fino al nuovo valore, per un momento, al centro dello schermo",
   "basic": "Stile semplice",
   "screen": "Stile schermo",
   "prev": "Anteprima disegnata dalla mod stessa, come l’animazione sopra. Nel gioco, il testo usa il font del gioco.",
@@ -673,7 +705,8 @@ const I18N = {
   "o21": "Icona del contrabbando, e la sua dimensione",
   "o22": "Quando le barre cambiano colore, in % di quanto resta",
   "o23": "Colori",
-  "o24": "Dipendenza dalle droghe"
+  "o24": "Dipendenza dalle droghe",
+  "o25": "Crediti: mostrati quando cambiano, posizione e dimensione"
  }
 };
 function setLang(lang) {
