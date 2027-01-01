@@ -11,3 +11,6 @@ desktop.ini
 
 # Notes and images for the mod page
 release/*/nexus/
+
+# Images for the mod page; those of the website are in docs/img
+/images/
