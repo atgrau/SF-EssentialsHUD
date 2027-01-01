@@ -90,7 +90,7 @@ It goes before `EssentialsHUD.ini`, which has every option with its default valu
 | `iStyle` | 3 | Design: 1 = basic, flat; 2 = visor, curved; 3 = screen, curved like a digital display with some interference |
 | `fInterference` | 50 | Interference of the screen design; 0 = none, 100 = the most |
 | `fLinesOpacity` | 22 | How dark the lines of the screen design are; 0 = none |
-| `fX`, `fY` | 68, 770 | Bottom left corner: everything is stacked upwards from here, on a 1920x1080 grid whatever your resolution |
+| `fX`, `fY` | 68, 770 | Bottom left corner: everything is stacked upwards from here, on a 1920x1080 grid whatever your resolution. On wide screens that is the middle part: go below 0 or above 1920 to reach the sides |
 | `fScale` | 0.85 | Size of everything |
 | `fWidth` | 300 | Length of the rest bar; food and drink take half each |
 | `fRestBarHeight`, `fBarHeight` | 8, 4 | Thickness of the bars |
@@ -139,6 +139,6 @@ Requires Git and Visual Studio with the C++ desktop tools. Run `build.cmd`. The 
 
 ## License
 
-Copyright (c) 2026 Albert Grau. [GPL-3.0-or-later](LICENSE), with the [modding exceptions](EXCEPTIONS) of CommonLibSF, which it uses.
+Copyright (c) 2026 Artioner. [GPL-3.0-or-later](LICENSE), with the [modding exceptions](EXCEPTIONS) of CommonLibSF, which it uses.
 
 The icon outlines in `src/icons.h` come from Starfield and belong to Bethesda Softworks / ZeniMax Media. They are not covered by this license.

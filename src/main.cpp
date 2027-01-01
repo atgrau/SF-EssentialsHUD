@@ -38,7 +38,7 @@
 
 SFSE_PLUGIN_VERSION = []() noexcept {
 	SFSE::PluginVersionData v{};
-	v.PluginVersion({ 1, 2, 0, 0 });
+	v.PluginVersion({ 1, 2, 1, 0 });
 	v.PluginName("EssentialsHUD");
 	v.AuthorName("Artioner");
 	v.UsesAddressLibrary(true);
@@ -713,6 +713,7 @@ namespace
 	{
 		bool     reported = false;
 		bool     visible = false;
+		bool     placeLogged = false;
 		Layout   layout;
 		Settings settings;
 	};
@@ -721,7 +722,7 @@ namespace
 	// The moving part of the screen design, many times per second
 	void Animate(MovieRoot* a_root, Hud a_hud)
 	{
-		const auto& [reported, visible, layout, s] = g_shown[a_hud];
+		const auto& [reported, visible, placeLogged, layout, s] = g_shown[a_hud];
 		if (!visible || !layout.screen || s.interference <= 0)
 			return;
 		auto hud = FindHud(a_root, kHudInfo[a_hud].group);
@@ -739,6 +740,19 @@ namespace
 		panel.SetMember("x", (a_hud == kShip ? s.shipX : s.x) + now.shift * s.scale);
 		panel.SetMember("alpha", s.opacity / 100 * now.light);
 		DrawOnTop(panel, "Interference", layout, now.rects);
+	}
+
+	// Where the game puts its own part of the HUD, to know what it does on wide screens
+	void LogPlace(Value& a_hud, Value& a_group, const char* a_menu)
+	{
+		const auto read = [](Value& a_object, const char* a_name) {
+			Value value;
+			return a_object.IsObject() && a_object.GetMember(a_name, &value) ? Number(value) : -1;
+		};
+		Value stage;
+		a_hud.GetMember("stage", &stage);
+		REX::INFO("{}: its group is at {}, {}; the menu at {}, {}, scale {}; stage {}x{}", a_menu, read(a_group, "x"), read(a_group, "y"),
+			read(a_hud, "x"), read(a_hud, "y"), read(a_hud, "scaleX"), read(stage, "stageWidth"), read(stage, "stageHeight"));
 	}
 
 	void Draw(MovieRoot* a_root, Hud a_hud)
@@ -786,6 +800,8 @@ namespace
 		widget.SetMember("visible", show);
 		if (!show)
 			return;
+		if (!std::exchange(g_shown[a_hud].placeLogged, true))
+			LogPlace(hud, group, kHudInfo[a_hud].menu);
 
 		const auto& s = snapshot.settings;
 		auto        panel = Child(widget, "Panel");

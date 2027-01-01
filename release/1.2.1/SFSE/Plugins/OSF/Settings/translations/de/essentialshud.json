@@ -1,0 +1,174 @@
+{
+	"version": 1,
+	"title": "Essentials HUD",
+	"description": "Zeit, Essen, Trinken, Erholung, Medizin, Gewicht und mehr in deinem HUD.",
+	"groups": {
+		"General": {
+			"label": "Allgemein"
+		},
+		"Design": {
+			"label": "Design"
+		},
+		"Position and size": {
+			"label": "Position und Größe"
+		},
+		"Food, drink and rest": {
+			"label": "Essen, Trinken und Erholung"
+		},
+		"Other indicators": {
+			"label": "Weitere Anzeigen"
+		},
+		"Colors": {
+			"label": "Farben"
+		}
+	},
+	"settings": {
+		"bEnabled": {
+			"label": "HUD anzeigen"
+		},
+		"bShowInShip": {
+			"label": "Im Schiff anzeigen"
+		},
+		"bShowInVehicle": {
+			"label": "In Fahrzeugen anzeigen"
+		},
+		"iStyle": {
+			"label": "Design",
+			"hint": "Einfach ist flach, Visier ist gewölbt, Bildschirm ist eine gewölbte Digitalanzeige.",
+			"optionLabels": {
+				"1": "Einfach",
+				"2": "Visier",
+				"3": "Bildschirm"
+			}
+		},
+		"fInterference": {
+			"label": "Störungen"
+		},
+		"fLinesOpacity": {
+			"label": "Bildschirmlinien"
+		},
+		"fCurve": {
+			"label": "Wölbung",
+			"hint": "Für Visier und Bildschirm. 0 ist flach; unter 0 für die rechte Seite."
+		},
+		"fOpacity": {
+			"label": "Deckkraft"
+		},
+		"fBackgroundOpacity": {
+			"label": "Deckkraft des Hintergrunds"
+		},
+		"fX": {
+			"label": "Zu Fuß: horizontal",
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080. Unter 0 oder über 1920: nur für breite Bildschirme."
+		},
+		"fY": {
+			"label": "Zu Fuß: vertikal",
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080."
+		},
+		"fShipX": {
+			"label": "Im Schiff: horizontal",
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080. Unter 0 oder über 1920: nur für breite Bildschirme."
+		},
+		"fShipY": {
+			"label": "Im Schiff: vertikal",
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080."
+		},
+		"fScale": {
+			"label": "Größe insgesamt"
+		},
+		"fWidth": {
+			"label": "Breite"
+		},
+		"fRestBarHeight": {
+			"label": "Dicke des Erholungsbalkens"
+		},
+		"fBarHeight": {
+			"label": "Dicke der anderen Balken"
+		},
+		"bShowTime": {
+			"label": "Zeiten und Zahlen"
+		},
+		"fTextSize": {
+			"label": "Textgröße"
+		},
+		"bShowIcons": {
+			"label": "Symbole"
+		},
+		"fIconSize": {
+			"label": "Symbolgröße"
+		},
+		"bShowRest": {
+			"label": "Erholung"
+		},
+		"bShowEmpty": {
+			"label": "Leere Balken anzeigen",
+			"hint": "Ohne Status den Balken leer und das Symbol rot anzeigen."
+		},
+		"fShowBelowMinutes": {
+			"label": "Erst anzeigen unter (Minuten)",
+			"hint": "0 = immer"
+		},
+		"bShowWeight": {
+			"label": "Gewicht und Schiffsfracht"
+		},
+		"fShowWeightAbove": {
+			"label": "Gewicht anzeigen ab (%)",
+			"hint": "0 = immer"
+		},
+		"bShowSuit": {
+			"label": "Anzugschutz"
+		},
+		"fShowSuitBelow": {
+			"label": "Anzug anzeigen bis (%)",
+			"hint": "100 = immer, 99 = nur wenn er nicht voll ist"
+		},
+		"bShowAid": {
+			"label": "Medizin und Drogen"
+		},
+		"fMaxAid": {
+			"label": "Höchstzahl an Zeilen"
+		},
+		"bShowAddiction": {
+			"label": "Sucht"
+		},
+		"bShowContraband": {
+			"label": "Schmuggelware"
+		},
+		"fContrabandSize": {
+			"label": "Größe des Schmuggelware-Symbols"
+		},
+		"bShowLocalTime": {
+			"label": "Ortszeit"
+		},
+		"bShowUniversalTime": {
+			"label": "Universalzeit (UT)"
+		},
+		"b24HourClock": {
+			"label": "24-Stunden-Uhr"
+		},
+		"fOrangeBelow": {
+			"label": "Orange unter (%)"
+		},
+		"fRedBelow": {
+			"label": "Rot unter (%)"
+		},
+		"fWeightOrangeAbove": {
+			"label": "Gewicht: orange über (%)"
+		},
+		"fWeightRedAbove": {
+			"label": "Gewicht: rot über (%)"
+		},
+		"sGreen": {
+			"label": "Grün",
+			"hint": "Sechs Ziffern wie bei Webfarben: RRGGBB."
+		},
+		"sOrange": {
+			"label": "Orange",
+			"hint": "Sechs Ziffern wie bei Webfarben: RRGGBB."
+		},
+		"sRed": {
+			"label": "Rot",
+			"hint": "Sechs Ziffern wie bei Webfarben: RRGGBB."
+		}
+	}
+}

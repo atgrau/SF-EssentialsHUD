@@ -59,7 +59,7 @@
 		},
 		"fX": {
 			"label": "Zu Fuß: horizontal",
-			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080."
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080. Unter 0 oder über 1920: nur für breite Bildschirme."
 		},
 		"fY": {
 			"label": "Zu Fuß: vertikal",
@@ -67,7 +67,7 @@
 		},
 		"fShipX": {
 			"label": "Im Schiff: horizontal",
-			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080."
+			"hint": "Untere linke Ecke, auf einem Raster von 1920x1080. Unter 0 oder über 1920: nur für breite Bildschirme."
 		},
 		"fShipY": {
 			"label": "Im Schiff: vertikal",

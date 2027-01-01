@@ -1,0 +1,174 @@
+{
+	"version": 1,
+	"title": "Essentials HUD",
+	"description": "Heure, nourriture, boisson, repos, soins, poids et plus, sur votre HUD.",
+	"groups": {
+		"General": {
+			"label": "Général"
+		},
+		"Design": {
+			"label": "Style"
+		},
+		"Position and size": {
+			"label": "Position et taille"
+		},
+		"Food, drink and rest": {
+			"label": "Nourriture, boisson et repos"
+		},
+		"Other indicators": {
+			"label": "Autres indicateurs"
+		},
+		"Colors": {
+			"label": "Couleurs"
+		}
+	},
+	"settings": {
+		"bEnabled": {
+			"label": "Afficher le HUD"
+		},
+		"bShowInShip": {
+			"label": "Afficher dans le vaisseau"
+		},
+		"bShowInVehicle": {
+			"label": "Afficher en véhicule"
+		},
+		"iStyle": {
+			"label": "Style",
+			"hint": "Basique est plat, visière est courbé, écran est un affichage numérique courbé.",
+			"optionLabels": {
+				"1": "Basique",
+				"2": "Visière",
+				"3": "Écran"
+			}
+		},
+		"fInterference": {
+			"label": "Interférences"
+		},
+		"fLinesOpacity": {
+			"label": "Lignes de l’écran"
+		},
+		"fCurve": {
+			"label": "Courbure",
+			"hint": "Pour visière et écran. 0 est plat ; sous 0, pour le côté droit."
+		},
+		"fOpacity": {
+			"label": "Opacité"
+		},
+		"fBackgroundOpacity": {
+			"label": "Opacité du fond"
+		},
+		"fX": {
+			"label": "À pied : horizontal",
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080. En dessous de 0 ou au-dessus de 1920 : seulement pour les écrans larges."
+		},
+		"fY": {
+			"label": "À pied : vertical",
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080."
+		},
+		"fShipX": {
+			"label": "Dans le vaisseau : horizontal",
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080. En dessous de 0 ou au-dessus de 1920 : seulement pour les écrans larges."
+		},
+		"fShipY": {
+			"label": "Dans le vaisseau : vertical",
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080."
+		},
+		"fScale": {
+			"label": "Taille de l’ensemble"
+		},
+		"fWidth": {
+			"label": "Largeur"
+		},
+		"fRestBarHeight": {
+			"label": "Épaisseur de la barre de repos"
+		},
+		"fBarHeight": {
+			"label": "Épaisseur des autres barres"
+		},
+		"bShowTime": {
+			"label": "Temps et chiffres"
+		},
+		"fTextSize": {
+			"label": "Taille du texte"
+		},
+		"bShowIcons": {
+			"label": "Icônes"
+		},
+		"fIconSize": {
+			"label": "Taille des icônes"
+		},
+		"bShowRest": {
+			"label": "Repos"
+		},
+		"bShowEmpty": {
+			"label": "Afficher les barres vides",
+			"hint": "Sans statut, afficher la barre vide et l’icône en rouge."
+		},
+		"fShowBelowMinutes": {
+			"label": "Afficher seulement sous (minutes)",
+			"hint": "0 = toujours"
+		},
+		"bShowWeight": {
+			"label": "Poids et soute du vaisseau"
+		},
+		"fShowWeightAbove": {
+			"label": "Afficher le poids dès (%)",
+			"hint": "0 = toujours"
+		},
+		"bShowSuit": {
+			"label": "Protection de la combinaison"
+		},
+		"fShowSuitBelow": {
+			"label": "Afficher la combinaison jusqu’à (%)",
+			"hint": "100 = toujours, 99 = seulement si elle n’est pas pleine"
+		},
+		"bShowAid": {
+			"label": "Soins et drogues"
+		},
+		"fMaxAid": {
+			"label": "Nombre maximal de lignes"
+		},
+		"bShowAddiction": {
+			"label": "Addiction"
+		},
+		"bShowContraband": {
+			"label": "Contrebande"
+		},
+		"fContrabandSize": {
+			"label": "Taille de l’icône de contrebande"
+		},
+		"bShowLocalTime": {
+			"label": "Heure locale"
+		},
+		"bShowUniversalTime": {
+			"label": "Heure universelle (UT)"
+		},
+		"b24HourClock": {
+			"label": "Horloge sur 24 heures"
+		},
+		"fOrangeBelow": {
+			"label": "Orange sous (%)"
+		},
+		"fRedBelow": {
+			"label": "Rouge sous (%)"
+		},
+		"fWeightOrangeAbove": {
+			"label": "Poids : orange au-dessus de (%)"
+		},
+		"fWeightRedAbove": {
+			"label": "Poids : rouge au-dessus de (%)"
+		},
+		"sGreen": {
+			"label": "Vert",
+			"hint": "Six chiffres, comme les couleurs web : RRGGBB."
+		},
+		"sOrange": {
+			"label": "Orange",
+			"hint": "Six chiffres, comme les couleurs web : RRGGBB."
+		},
+		"sRed": {
+			"label": "Rouge",
+			"hint": "Six chiffres, comme les couleurs web : RRGGBB."
+		}
+	}
+}

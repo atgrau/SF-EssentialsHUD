@@ -1,0 +1,174 @@
+{
+	"version": 1,
+	"title": "Essentials HUD",
+	"description": "Ora, cibo, bevande, riposo, medicine, peso e altro, nel tuo HUD.",
+	"groups": {
+		"General": {
+			"label": "Generale"
+		},
+		"Design": {
+			"label": "Stile"
+		},
+		"Position and size": {
+			"label": "Posizione e dimensioni"
+		},
+		"Food, drink and rest": {
+			"label": "Cibo, bevande e riposo"
+		},
+		"Other indicators": {
+			"label": "Altri indicatori"
+		},
+		"Colors": {
+			"label": "Colori"
+		}
+	},
+	"settings": {
+		"bEnabled": {
+			"label": "Mostra l’HUD"
+		},
+		"bShowInShip": {
+			"label": "Mostra nella nave"
+		},
+		"bShowInVehicle": {
+			"label": "Mostra nei veicoli"
+		},
+		"iStyle": {
+			"label": "Stile",
+			"hint": "Base è piatto, visore è curvo, schermo è un display digitale curvo.",
+			"optionLabels": {
+				"1": "Base",
+				"2": "Visore",
+				"3": "Schermo"
+			}
+		},
+		"fInterference": {
+			"label": "Interferenze"
+		},
+		"fLinesOpacity": {
+			"label": "Linee dello schermo"
+		},
+		"fCurve": {
+			"label": "Curvatura",
+			"hint": "Per visore e schermo. 0 è piatto; sotto 0 per il lato destro."
+		},
+		"fOpacity": {
+			"label": "Opacità"
+		},
+		"fBackgroundOpacity": {
+			"label": "Opacità dello sfondo"
+		},
+		"fX": {
+			"label": "A piedi: orizzontale",
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080. Sotto 0 o sopra 1920: solo per schermi larghi."
+		},
+		"fY": {
+			"label": "A piedi: verticale",
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080."
+		},
+		"fShipX": {
+			"label": "Nella nave: orizzontale",
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080. Sotto 0 o sopra 1920: solo per schermi larghi."
+		},
+		"fShipY": {
+			"label": "Nella nave: verticale",
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080."
+		},
+		"fScale": {
+			"label": "Dimensione di tutto"
+		},
+		"fWidth": {
+			"label": "Larghezza"
+		},
+		"fRestBarHeight": {
+			"label": "Spessore della barra del riposo"
+		},
+		"fBarHeight": {
+			"label": "Spessore delle altre barre"
+		},
+		"bShowTime": {
+			"label": "Tempi e numeri"
+		},
+		"fTextSize": {
+			"label": "Dimensione del testo"
+		},
+		"bShowIcons": {
+			"label": "Icone"
+		},
+		"fIconSize": {
+			"label": "Dimensione delle icone"
+		},
+		"bShowRest": {
+			"label": "Riposo"
+		},
+		"bShowEmpty": {
+			"label": "Mostra barre vuote",
+			"hint": "Senza stato, mostrare la barra vuota e l’icona in rosso."
+		},
+		"fShowBelowMinutes": {
+			"label": "Mostra solo sotto (minuti)",
+			"hint": "0 = sempre"
+		},
+		"bShowWeight": {
+			"label": "Peso e carico della nave"
+		},
+		"fShowWeightAbove": {
+			"label": "Mostra il peso da (%)",
+			"hint": "0 = sempre"
+		},
+		"bShowSuit": {
+			"label": "Protezione della tuta"
+		},
+		"fShowSuitBelow": {
+			"label": "Mostra la tuta fino a (%)",
+			"hint": "100 = sempre, 99 = solo se non è piena"
+		},
+		"bShowAid": {
+			"label": "Medicine e droghe"
+		},
+		"fMaxAid": {
+			"label": "Massimo di righe"
+		},
+		"bShowAddiction": {
+			"label": "Dipendenza"
+		},
+		"bShowContraband": {
+			"label": "Contrabbando"
+		},
+		"fContrabandSize": {
+			"label": "Dimensione dell’icona del contrabbando"
+		},
+		"bShowLocalTime": {
+			"label": "Ora locale"
+		},
+		"bShowUniversalTime": {
+			"label": "Ora universale (UT)"
+		},
+		"b24HourClock": {
+			"label": "Orologio a 24 ore"
+		},
+		"fOrangeBelow": {
+			"label": "Arancione sotto (%)"
+		},
+		"fRedBelow": {
+			"label": "Rosso sotto (%)"
+		},
+		"fWeightOrangeAbove": {
+			"label": "Peso: arancione sopra (%)"
+		},
+		"fWeightRedAbove": {
+			"label": "Peso: rosso sopra (%)"
+		},
+		"sGreen": {
+			"label": "Verde",
+			"hint": "Sei cifre, come i colori web: RRGGBB."
+		},
+		"sOrange": {
+			"label": "Arancione",
+			"hint": "Sei cifre, come i colori web: RRGGBB."
+		},
+		"sRed": {
+			"label": "Rosso",
+			"hint": "Sei cifre, come i colori web: RRGGBB."
+		}
+	}
+}

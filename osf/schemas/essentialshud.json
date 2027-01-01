@@ -97,10 +97,10 @@
 				"key": "fX",
 				"type": "float",
 				"label": "On foot: horizontal",
-				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"hint": "Bottom left corner, on a 1920x1080 grid. Below 0 or above 1920: only for wide screens.",
 				"default": 68,
-				"min": 0,
-				"max": 1920,
+				"min": -1000,
+				"max": 2920,
 				"step": 1
 			},
 			{
@@ -117,10 +117,10 @@
 				"key": "fShipX",
 				"type": "float",
 				"label": "In the ship: horizontal",
-				"hint": "Bottom left corner, on a 1920x1080 grid.",
+				"hint": "Bottom left corner, on a 1920x1080 grid. Below 0 or above 1920: only for wide screens.",
 				"default": 101,
-				"min": 0,
-				"max": 1920,
+				"min": -1000,
+				"max": 2920,
 				"step": 1,
 				"visibleWhen": {
 					"bShowInShip": true

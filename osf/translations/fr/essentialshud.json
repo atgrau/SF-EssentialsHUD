@@ -59,7 +59,7 @@
 		},
 		"fX": {
 			"label": "À pied : horizontal",
-			"hint": "Coin inférieur gauche, sur une grille de 1920x1080."
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080. En dessous de 0 ou au-dessus de 1920 : seulement pour les écrans larges."
 		},
 		"fY": {
 			"label": "À pied : vertical",
@@ -67,7 +67,7 @@
 		},
 		"fShipX": {
 			"label": "Dans le vaisseau : horizontal",
-			"hint": "Coin inférieur gauche, sur une grille de 1920x1080."
+			"hint": "Coin inférieur gauche, sur une grille de 1920x1080. En dessous de 0 ou au-dessus de 1920 : seulement pour les écrans larges."
 		},
 		"fShipY": {
 			"label": "Dans le vaisseau : vertical",

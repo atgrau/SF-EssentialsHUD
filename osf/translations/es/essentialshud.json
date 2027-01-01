@@ -59,7 +59,7 @@
 		},
 		"fX": {
 			"label": "A pie: horizontal",
-			"hint": "Esquina inferior izquierda, en una rejilla de 1920x1080."
+			"hint": "Esquina inferior izquierda, en una rejilla de 1920x1080. Por debajo de 0 o por encima de 1920: solo para pantallas anchas."
 		},
 		"fY": {
 			"label": "A pie: vertical",
@@ -67,7 +67,7 @@
 		},
 		"fShipX": {
 			"label": "En la nave: horizontal",
-			"hint": "Esquina inferior izquierda, en una rejilla de 1920x1080."
+			"hint": "Esquina inferior izquierda, en una rejilla de 1920x1080. Por debajo de 0 o por encima de 1920: solo para pantallas anchas."
 		},
 		"fShipY": {
 			"label": "En la nave: vertical",

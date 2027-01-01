@@ -59,7 +59,7 @@
 		},
 		"fX": {
 			"label": "A piedi: orizzontale",
-			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080."
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080. Sotto 0 o sopra 1920: solo per schermi larghi."
 		},
 		"fY": {
 			"label": "A piedi: verticale",
@@ -67,7 +67,7 @@
 		},
 		"fShipX": {
 			"label": "Nella nave: orizzontale",
-			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080."
+			"hint": "Angolo in basso a sinistra, su una griglia di 1920x1080. Sotto 0 o sopra 1920: solo per schermi larghi."
 		},
 		"fShipY": {
 			"label": "Nella nave: verticale",
